@@ -7,8 +7,8 @@
 // @match        https://*.vip.vip.com/*
 // @grant        none
 // @run-at       document-idle
-// @downloadURL  https://www.lcjscript.asia/LinkCopy.user.js
-// @updateURL    https://www.lcjscript.asia/LinkCopy.user.js
+// @downloadURL  https://14111403448.github.io/demo-test-xyz/LinkCopy.user.js
+// @updateURL    https://14111403448.github.io/demo-test-xyz/LinkCopy.user.js
 // ==/UserScript==
 
 (function() {
