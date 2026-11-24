@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         文档链接二维码生成器
 // @namespace    Violentmonkey Scripts
-// @version      2.1
-// @description  文档页按Ctrl+C生成二维码，支持自动模式（优先原始链接，失败自动切换优化链接），支持天猫国际、京东、拼多多、得物链接优化，二维码图片可拖动+临时消失开关+自定义位置
+// @version      2.2
+// @description  文档页复制链接后自动生成二维码，支持自动模式（优先原始链接，失败自动切换优化链接），支持天猫国际、京东、拼多多、得物链接优化，二维码图片可拖动+临时消失开关+自定义位置
 // @author       LCJ
 // @match        https://*.corp.vipshop.com/*
 // @grant        GM_addStyle
@@ -506,40 +506,47 @@
         }
     }
 
-    // 优化的鼠标位置检查
+    // 鼠标位置检查（带停止条件，避免永久空转）
     function checkMousePosition() {
         if (isMouseCheckRunning) return;
         isMouseCheckRunning = true;
 
-        // 持续循环检查，确保功能正常工作
         const loop = () => {
-            requestAnimationFrame(loop);
-
-            if (!qrContainer || isSettingOpen) return;
+            // 停止条件：二维码已关闭 / 设置面板打开 / 未开启悬停隐藏
+            if (!qrContainer || isSettingOpen) {
+                isMouseCheckRunning = false;
+                return;
+            }
             const config = ConfigModule.getBaseConfig();
-            if (!config.enableHoverHide) return;
+            if (!config.enableHoverHide) {
+                isMouseCheckRunning = false;
+                return;
+            }
 
             if (isAltPressed) {
                 clearTimeout(hideTimer);
                 clearTimeout(showTimer);
                 qrContainer.classList.remove('hidden');
-                return;
-            }
-
-            const judgeBox = qrContainer.querySelector('.vip-qr-judge-box');
-            if (!judgeBox) return;
-
-            const judgeRect = judgeBox.getBoundingClientRect();
-            const isInJudgeArea = mouseX >= judgeRect.left && mouseX <= judgeRect.right &&
-                                 mouseY >= judgeRect.top && mouseY <= judgeRect.bottom;
-
-            if (isInJudgeArea) {
-                clearTimeout(showTimer);
-                hideTimer = setTimeout(() => qrContainer.classList.add('hidden'), HIDE_DELAY);
             } else {
-                clearTimeout(hideTimer);
-                showTimer = setTimeout(() => qrContainer.classList.remove('hidden'), SHOW_DELAY);
+                const judgeBox = qrContainer.querySelector('.vip-qr-judge-box');
+                if (!judgeBox) {
+                    isMouseCheckRunning = false;
+                    return;
+                }
+                const judgeRect = judgeBox.getBoundingClientRect();
+                const isInJudgeArea = mouseX >= judgeRect.left && mouseX <= judgeRect.right &&
+                                     mouseY >= judgeRect.top && mouseY <= judgeRect.bottom;
+
+                if (isInJudgeArea) {
+                    clearTimeout(showTimer);
+                    hideTimer = setTimeout(() => qrContainer.classList.add('hidden'), HIDE_DELAY);
+                } else {
+                    clearTimeout(hideTimer);
+                    showTimer = setTimeout(() => qrContainer.classList.remove('hidden'), SHOW_DELAY);
+                }
             }
+
+            requestAnimationFrame(loop);
         };
 
         requestAnimationFrame(loop);
@@ -870,19 +877,10 @@
             'URLSearchParams',
             'requestAnimationFrame'
         ];
-        
+
         const missingAPIs = requiredAPIs.filter(api => !window[api]);
         if (missingAPIs.length > 0) {
             console.warn(`[文档二维码生成器] 您的浏览器可能不支持以下API: ${missingAPIs.join(', ')}`);
-            
-            if (!window.URL) {
-                window.URL = function(url) {
-                    this.href = url;
-                    this.hostname = url.match(/https?:\/\/([^/]+)/)[1];
-                    this.pathname = url.match(/https?:\/\/[^/]+(.*)/)[1];
-                    this.search = url.match(/\?(.*)/)?.[1] || '';
-                };
-            }
         }
     }
 
@@ -1122,30 +1120,28 @@
             if (e.key === 'Alt' || e.key === 'AltLeft' || e.key === 'AltRight') isAltPressed = false;
         });
 
-        document.addEventListener('keydown', async (e) => {
+        document.addEventListener('copy', () => {
             if (isSettingOpen) return;
             if (zoomedQrContainer) return; // 二维码处于放大状态时，不触发新二维码生成
-            if (e.ctrlKey && e.key === 'c') {
-                setTimeout(async () => {
-                    try {
-                        const text = await navigator.clipboard.readText();
-                        if (UrlProcessor.isValidUrl(text)) {
-                            if (UrlProcessor.isImageUrl(text)) {
-                                console.log('检测到图片链接，不生成二维码');
-                                return;
-                            }
-                            const config = ConfigModule.getBaseConfig();
-                            if (config.enableQrCode) {
-                                createQRContainer(text);
-                            } else {
-                                showOnlyGearButton();
-                            }
+            setTimeout(async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (UrlProcessor.isValidUrl(text)) {
+                        if (UrlProcessor.isImageUrl(text)) {
+                            console.log('检测到图片链接，不生成二维码');
+                            return;
                         }
-                    } catch (err) {
-                        handleError(err, '剪贴板处理失败');
+                        const config = ConfigModule.getBaseConfig();
+                        if (config.enableQrCode) {
+                            createQRContainer(text);
+                        } else {
+                            showOnlyGearButton();
+                        }
                     }
-                }, 100);
-            }
+                } catch (err) {
+                    handleError(err, '剪贴板处理失败');
+                }
+            }, 50);
         });
     }
 
