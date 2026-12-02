@@ -1,0 +1,3856 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小工具</title>
+  <!-- <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script> -->
+  <script>
+    /**
+     * Minified by jsDelivr using Terser v5.37.0.
+     * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+     *
+     * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+     */
+    var qrcode = (function () {
+      var t = function (t, r) {
+        var e = t,
+          n = g[r],
+          o = null,
+          i = 0,
+          a = null,
+          u = [],
+          f = {},
+          c = function (t, r) {
+            ((o = (function (t) {
+              for (var r = new Array(t), e = 0; e < t; e += 1) {
+                r[e] = new Array(t);
+                for (var n = 0; n < t; n += 1) r[e][n] = null;
+              }
+              return r;
+            })((i = 4 * e + 17))),
+              l(0, 0),
+              l(i - 7, 0),
+              l(0, i - 7),
+              s(),
+              h(),
+              d(t, r),
+              e >= 7 && v(t),
+              null == a && (a = p(e, n, u)),
+              w(a, r));
+          },
+          l = function (t, r) {
+            for (var e = -1; e <= 7; e += 1)
+              if (!(t + e <= -1 || i <= t + e))
+                for (var n = -1; n <= 7; n += 1)
+                  r + n <= -1 ||
+                    i <= r + n ||
+                    (o[t + e][r + n] =
+                      (0 <= e && e <= 6 && (0 == n || 6 == n)) ||
+                      (0 <= n && n <= 6 && (0 == e || 6 == e)) ||
+                      (2 <= e && e <= 4 && 2 <= n && n <= 4));
+          },
+          h = function () {
+            for (var t = 8; t < i - 8; t += 1)
+              null == o[t][6] && (o[t][6] = t % 2 == 0);
+            for (var r = 8; r < i - 8; r += 1)
+              null == o[6][r] && (o[6][r] = r % 2 == 0);
+          },
+          s = function () {
+            for (var t = B.getPatternPosition(e), r = 0; r < t.length; r += 1)
+              for (var n = 0; n < t.length; n += 1) {
+                var i = t[r],
+                  a = t[n];
+                if (null == o[i][a])
+                  for (var u = -2; u <= 2; u += 1)
+                    for (var f = -2; f <= 2; f += 1)
+                      o[i + u][a + f] =
+                        -2 == u ||
+                        2 == u ||
+                        -2 == f ||
+                        2 == f ||
+                        (0 == u && 0 == f);
+              }
+          },
+          v = function (t) {
+            for (var r = B.getBCHTypeNumber(e), n = 0; n < 18; n += 1) {
+              var a = !t && 1 == ((r >> n) & 1);
+              o[Math.floor(n / 3)][(n % 3) + i - 8 - 3] = a;
+            }
+            for (n = 0; n < 18; n += 1) {
+              a = !t && 1 == ((r >> n) & 1);
+              o[(n % 3) + i - 8 - 3][Math.floor(n / 3)] = a;
+            }
+          },
+          d = function (t, r) {
+            for (
+              var e = (n << 3) | r, a = B.getBCHTypeInfo(e), u = 0;
+              u < 15;
+              u += 1
+            ) {
+              var f = !t && 1 == ((a >> u) & 1);
+              u < 6
+                ? (o[u][8] = f)
+                : u < 8
+                  ? (o[u + 1][8] = f)
+                  : (o[i - 15 + u][8] = f);
+            }
+            for (u = 0; u < 15; u += 1) {
+              f = !t && 1 == ((a >> u) & 1);
+              u < 8
+                ? (o[8][i - u - 1] = f)
+                : u < 9
+                  ? (o[8][15 - u - 1 + 1] = f)
+                  : (o[8][15 - u - 1] = f);
+            }
+            o[i - 8][8] = !t;
+          },
+          w = function (t, r) {
+            for (
+              var e = -1,
+              n = i - 1,
+              a = 7,
+              u = 0,
+              f = B.getMaskFunction(r),
+              c = i - 1;
+              c > 0;
+              c -= 2
+            )
+              for (6 == c && (c -= 1); ;) {
+                for (var g = 0; g < 2; g += 1)
+                  if (null == o[n][c - g]) {
+                    var l = !1;
+                    (u < t.length && (l = 1 == ((t[u] >>> a) & 1)),
+                      f(n, c - g) && (l = !l),
+                      (o[n][c - g] = l),
+                      -1 == (a -= 1) && ((u += 1), (a = 7)));
+                  }
+                if ((n += e) < 0 || i <= n) {
+                  ((n -= e), (e = -e));
+                  break;
+                }
+              }
+          },
+          p = function (t, r, e) {
+            for (
+              var n = A.getRSBlocks(t, r), o = b(), i = 0;
+              i < e.length;
+              i += 1
+            ) {
+              var a = e[i];
+              (o.put(a.getMode(), 4),
+                o.put(a.getLength(), B.getLengthInBits(a.getMode(), t)),
+                a.write(o));
+            }
+            var u = 0;
+            for (i = 0; i < n.length; i += 1) u += n[i].dataCount;
+            if (o.getLengthInBits() > 8 * u)
+              throw (
+                "code length overflow. (" +
+                o.getLengthInBits() +
+                ">" +
+                8 * u +
+                ")"
+              );
+            for (
+              o.getLengthInBits() + 4 <= 8 * u && o.put(0, 4);
+              o.getLengthInBits() % 8 != 0;
+            )
+              o.putBit(!1);
+            for (
+              ;
+              !(
+                o.getLengthInBits() >= 8 * u ||
+                (o.put(236, 8), o.getLengthInBits() >= 8 * u)
+              );
+            )
+              o.put(17, 8);
+            return (function (t, r) {
+              for (
+                var e = 0,
+                n = 0,
+                o = 0,
+                i = new Array(r.length),
+                a = new Array(r.length),
+                u = 0;
+                u < r.length;
+                u += 1
+              ) {
+                var f = r[u].dataCount,
+                  c = r[u].totalCount - f;
+                ((n = Math.max(n, f)),
+                  (o = Math.max(o, c)),
+                  (i[u] = new Array(f)));
+                for (var g = 0; g < i[u].length; g += 1)
+                  i[u][g] = 255 & t.getBuffer()[g + e];
+                e += f;
+                var l = B.getErrorCorrectPolynomial(c),
+                  h = k(i[u], l.getLength() - 1).mod(l);
+                for (
+                  a[u] = new Array(l.getLength() - 1), g = 0;
+                  g < a[u].length;
+                  g += 1
+                ) {
+                  var s = g + h.getLength() - a[u].length;
+                  a[u][g] = s >= 0 ? h.getAt(s) : 0;
+                }
+              }
+              var v = 0;
+              for (g = 0; g < r.length; g += 1) v += r[g].totalCount;
+              var d = new Array(v),
+                w = 0;
+              for (g = 0; g < n; g += 1)
+                for (u = 0; u < r.length; u += 1)
+                  g < i[u].length && ((d[w] = i[u][g]), (w += 1));
+              for (g = 0; g < o; g += 1)
+                for (u = 0; u < r.length; u += 1)
+                  g < a[u].length && ((d[w] = a[u][g]), (w += 1));
+              return d;
+            })(o, n);
+          };
+        ((f.addData = function (t, r) {
+          var e = null;
+          switch ((r = r || "Byte")) {
+            case "Numeric":
+              e = M(t);
+              break;
+            case "Alphanumeric":
+              e = x(t);
+              break;
+            case "Byte":
+              e = m(t);
+              break;
+            case "Kanji":
+              e = L(t);
+              break;
+            default:
+              throw "mode:" + r;
+          }
+          (u.push(e), (a = null));
+        }),
+          (f.isDark = function (t, r) {
+            if (t < 0 || i <= t || r < 0 || i <= r) throw t + "," + r;
+            return o[t][r];
+          }),
+          (f.getModuleCount = function () {
+            return i;
+          }),
+          (f.make = function () {
+            if (e < 1) {
+              for (var t = 1; t < 40; t++) {
+                for (
+                  var r = A.getRSBlocks(t, n), o = b(), i = 0;
+                  i < u.length;
+                  i++
+                ) {
+                  var a = u[i];
+                  (o.put(a.getMode(), 4),
+                    o.put(a.getLength(), B.getLengthInBits(a.getMode(), t)),
+                    a.write(o));
+                }
+                var g = 0;
+                for (i = 0; i < r.length; i++) g += r[i].dataCount;
+                if (o.getLengthInBits() <= 8 * g) break;
+              }
+              e = t;
+            }
+            c(
+              !1,
+              (function () {
+                for (var t = 0, r = 0, e = 0; e < 8; e += 1) {
+                  c(!0, e);
+                  var n = B.getLostPoint(f);
+                  (0 == e || t > n) && ((t = n), (r = e));
+                }
+                return r;
+              })(),
+            );
+          }),
+          (f.createTableTag = function (t, r) {
+            t = t || 2;
+            var e = "";
+            ((e += '<table style="'),
+              (e += " border-width: 0px; border-style: none;"),
+              (e += " border-collapse: collapse;"),
+              (e +=
+                " padding: 0px; margin: " +
+                (r = void 0 === r ? 4 * t : r) +
+                "px;"),
+              (e += '">'),
+              (e += "<tbody>"));
+            for (var n = 0; n < f.getModuleCount(); n += 1) {
+              e += "<tr>";
+              for (var o = 0; o < f.getModuleCount(); o += 1)
+                ((e += '<td style="'),
+                  (e += " border-width: 0px; border-style: none;"),
+                  (e += " border-collapse: collapse;"),
+                  (e += " padding: 0px; margin: 0px;"),
+                  (e += " width: " + t + "px;"),
+                  (e += " height: " + t + "px;"),
+                  (e += " background-color: "),
+                  (e += f.isDark(n, o) ? "#000000" : "#ffffff"),
+                  (e += ";"),
+                  (e += '"/>'));
+              e += "</tr>";
+            }
+            return ((e += "</tbody>"), (e += "</table>"));
+          }),
+          (f.createSvgTag = function (t, r, e, n) {
+            var o = {};
+            ("object" == typeof arguments[0] &&
+              ((t = (o = arguments[0]).cellSize),
+                (r = o.margin),
+                (e = o.alt),
+                (n = o.title)),
+              (t = t || 2),
+              (r = void 0 === r ? 4 * t : r),
+              ((e =
+                "string" == typeof e
+                  ? {
+                    text: e,
+                  }
+                  : e || {}).text = e.text || null),
+              (e.id = e.text ? e.id || "qrcode-description" : null),
+              ((n =
+                "string" == typeof n
+                  ? {
+                    text: n,
+                  }
+                  : n || {}).text = n.text || null),
+              (n.id = n.text ? n.id || "qrcode-title" : null));
+            var i,
+              a,
+              u,
+              c,
+              g = f.getModuleCount() * t + 2 * r,
+              l = "";
+            for (
+              c = "l" + t + ",0 0," + t + " -" + t + ",0 0,-" + t + "z ",
+              l += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',
+              l += o.scalable
+                ? ""
+                : ' width="' + g + 'px" height="' + g + 'px"',
+              l += ' viewBox="0 0 ' + g + " " + g + '" ',
+              l += ' preserveAspectRatio="xMinYMin meet"',
+              l +=
+              n.text || e.text
+                ? ' role="img" aria-labelledby="' +
+                y([n.id, e.id].join(" ").trim()) +
+                '"'
+                : "",
+              l += ">",
+              l += n.text
+                ? '<title id="' + y(n.id) + '">' + y(n.text) + "</title>"
+                : "",
+              l += e.text
+                ? '<description id="' +
+                y(e.id) +
+                '">' +
+                y(e.text) +
+                "</description>"
+                : "",
+              l +=
+              '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',
+              l += '<path d="',
+              a = 0;
+              a < f.getModuleCount();
+              a += 1
+            )
+              for (u = a * t + r, i = 0; i < f.getModuleCount(); i += 1)
+                f.isDark(a, i) && (l += "M" + (i * t + r) + "," + u + c);
+            return (
+              (l += '" stroke="transparent" fill="black"/>'),
+              (l += "</svg>")
+            );
+          }),
+          (f.createDataURL = function (t, r) {
+            ((t = t || 2), (r = void 0 === r ? 4 * t : r));
+            var e = f.getModuleCount() * t + 2 * r,
+              n = r,
+              o = e - r;
+            return I(e, e, function (r, e) {
+              if (n <= r && r < o && n <= e && e < o) {
+                var i = Math.floor((r - n) / t),
+                  a = Math.floor((e - n) / t);
+                return f.isDark(a, i) ? 0 : 1;
+              }
+              return 1;
+            });
+          }),
+          (f.createImgTag = function (t, r, e) {
+            ((t = t || 2), (r = void 0 === r ? 4 * t : r));
+            var n = f.getModuleCount() * t + 2 * r,
+              o = "";
+            return (
+              (o += "<img"),
+              (o += ' src="'),
+              (o += f.createDataURL(t, r)),
+              (o += '"'),
+              (o += ' width="'),
+              (o += n),
+              (o += '"'),
+              (o += ' height="'),
+              (o += n),
+              (o += '"'),
+              e && ((o += ' alt="'), (o += y(e)), (o += '"')),
+              (o += "/>")
+            );
+          }));
+        var y = function (t) {
+          for (var r = "", e = 0; e < t.length; e += 1) {
+            var n = t.charAt(e);
+            switch (n) {
+              case "<":
+                r += "&lt;";
+                break;
+              case ">":
+                r += "&gt;";
+                break;
+              case "&":
+                r += "&amp;";
+                break;
+              case '"':
+                r += "&quot;";
+                break;
+              default:
+                r += n;
+            }
+          }
+          return r;
+        };
+        return (
+          (f.createASCII = function (t, r) {
+            if ((t = t || 1) < 2)
+              return (function (t) {
+                t = void 0 === t ? 2 : t;
+                var r,
+                  e,
+                  n,
+                  o,
+                  i,
+                  a = 1 * f.getModuleCount() + 2 * t,
+                  u = t,
+                  c = a - t,
+                  g = {
+                    "██": "█",
+                    "█ ": "▀",
+                    " █": "▄",
+                    "  ": " ",
+                  },
+                  l = {
+                    "██": "▀",
+                    "█ ": "▀",
+                    " █": " ",
+                    "  ": " ",
+                  },
+                  h = "";
+                for (r = 0; r < a; r += 2) {
+                  for (
+                    n = Math.floor((r - u) / 1),
+                    o = Math.floor((r + 1 - u) / 1),
+                    e = 0;
+                    e < a;
+                    e += 1
+                  )
+                    ((i = "█"),
+                      u <= e &&
+                      e < c &&
+                      u <= r &&
+                      r < c &&
+                      f.isDark(n, Math.floor((e - u) / 1)) &&
+                      (i = " "),
+                      u <= e &&
+                        e < c &&
+                        u <= r + 1 &&
+                        r + 1 < c &&
+                        f.isDark(o, Math.floor((e - u) / 1))
+                        ? (i += " ")
+                        : (i += "█"),
+                      (h += t < 1 && r + 1 >= c ? l[i] : g[i]));
+                  h += "\n";
+                }
+                return a % 2 && t > 0
+                  ? h.substring(0, h.length - a - 1) + Array(a + 1).join("▀")
+                  : h.substring(0, h.length - 1);
+              })(r);
+            ((t -= 1), (r = void 0 === r ? 2 * t : r));
+            var e,
+              n,
+              o,
+              i,
+              a = f.getModuleCount() * t + 2 * r,
+              u = r,
+              c = a - r,
+              g = Array(t + 1).join("██"),
+              l = Array(t + 1).join("  "),
+              h = "",
+              s = "";
+            for (e = 0; e < a; e += 1) {
+              for (o = Math.floor((e - u) / t), s = "", n = 0; n < a; n += 1)
+                ((i = 1),
+                  u <= n &&
+                  n < c &&
+                  u <= e &&
+                  e < c &&
+                  f.isDark(o, Math.floor((n - u) / t)) &&
+                  (i = 0),
+                  (s += i ? g : l));
+              for (o = 0; o < t; o += 1) h += s + "\n";
+            }
+            return h.substring(0, h.length - 1);
+          }),
+          (f.renderTo2dContext = function (t, r) {
+            r = r || 2;
+            for (var e = f.getModuleCount(), n = 0; n < e; n++)
+              for (var o = 0; o < e; o++)
+                ((t.fillStyle = f.isDark(n, o) ? "black" : "white"),
+                  t.fillRect(n * r, o * r, r, r));
+          }),
+          f
+        );
+      };
+      ((t.stringToBytes = (t.stringToBytesFuncs = {
+        default: function (t) {
+          for (var r = [], e = 0; e < t.length; e += 1) {
+            var n = t.charCodeAt(e);
+            r.push(255 & n);
+          }
+          return r;
+        },
+      }).default),
+        (t.createStringToBytes = function (t, r) {
+          var e = (function () {
+            for (
+              var e = S(t),
+              n = function () {
+                var t = e.read();
+                if (-1 == t) throw "eof";
+                return t;
+              },
+              o = 0,
+              i = {};
+              ;
+            ) {
+              var a = e.read();
+              if (-1 == a) break;
+              var u = n(),
+                f = (n() << 8) | n();
+              ((i[String.fromCharCode((a << 8) | u)] = f), (o += 1));
+            }
+            if (o != r) throw o + " != " + r;
+            return i;
+          })(),
+            n = "?".charCodeAt(0);
+          return function (t) {
+            for (var r = [], o = 0; o < t.length; o += 1) {
+              var i = t.charCodeAt(o);
+              if (i < 128) r.push(i);
+              else {
+                var a = e[t.charAt(o)];
+                "number" == typeof a
+                  ? (255 & a) == a
+                    ? r.push(a)
+                    : (r.push(a >>> 8), r.push(255 & a))
+                  : r.push(n);
+              }
+            }
+            return r;
+          };
+        }));
+      var r,
+        e,
+        n,
+        o,
+        i,
+        a = 1,
+        u = 2,
+        f = 4,
+        c = 8,
+        g = {
+          L: 1,
+          M: 0,
+          Q: 3,
+          H: 2,
+        },
+        l = 0,
+        h = 1,
+        s = 2,
+        v = 3,
+        d = 4,
+        w = 5,
+        p = 6,
+        y = 7,
+        B =
+          ((r = [
+            [],
+            [6, 18],
+            [6, 22],
+            [6, 26],
+            [6, 30],
+            [6, 34],
+            [6, 22, 38],
+            [6, 24, 42],
+            [6, 26, 46],
+            [6, 28, 50],
+            [6, 30, 54],
+            [6, 32, 58],
+            [6, 34, 62],
+            [6, 26, 46, 66],
+            [6, 26, 48, 70],
+            [6, 26, 50, 74],
+            [6, 30, 54, 78],
+            [6, 30, 56, 82],
+            [6, 30, 58, 86],
+            [6, 34, 62, 90],
+            [6, 28, 50, 72, 94],
+            [6, 26, 50, 74, 98],
+            [6, 30, 54, 78, 102],
+            [6, 28, 54, 80, 106],
+            [6, 32, 58, 84, 110],
+            [6, 30, 58, 86, 114],
+            [6, 34, 62, 90, 118],
+            [6, 26, 50, 74, 98, 122],
+            [6, 30, 54, 78, 102, 126],
+            [6, 26, 52, 78, 104, 130],
+            [6, 30, 56, 82, 108, 134],
+            [6, 34, 60, 86, 112, 138],
+            [6, 30, 58, 86, 114, 142],
+            [6, 34, 62, 90, 118, 146],
+            [6, 30, 54, 78, 102, 126, 150],
+            [6, 24, 50, 76, 102, 128, 154],
+            [6, 28, 54, 80, 106, 132, 158],
+            [6, 32, 58, 84, 110, 136, 162],
+            [6, 26, 54, 82, 110, 138, 166],
+            [6, 30, 58, 86, 114, 142, 170],
+          ]),
+            (e = 1335),
+            (n = 7973),
+            (i = function (t) {
+              for (var r = 0; 0 != t;) ((r += 1), (t >>>= 1));
+              return r;
+            }),
+            ((o = {}).getBCHTypeInfo = function (t) {
+              for (var r = t << 10; i(r) - i(e) >= 0;) r ^= e << (i(r) - i(e));
+              return 21522 ^ ((t << 10) | r);
+            }),
+            (o.getBCHTypeNumber = function (t) {
+              for (var r = t << 12; i(r) - i(n) >= 0;) r ^= n << (i(r) - i(n));
+              return (t << 12) | r;
+            }),
+            (o.getPatternPosition = function (t) {
+              return r[t - 1];
+            }),
+            (o.getMaskFunction = function (t) {
+              switch (t) {
+                case l:
+                  return function (t, r) {
+                    return (t + r) % 2 == 0;
+                  };
+                case h:
+                  return function (t, r) {
+                    return t % 2 == 0;
+                  };
+                case s:
+                  return function (t, r) {
+                    return r % 3 == 0;
+                  };
+                case v:
+                  return function (t, r) {
+                    return (t + r) % 3 == 0;
+                  };
+                case d:
+                  return function (t, r) {
+                    return (Math.floor(t / 2) + Math.floor(r / 3)) % 2 == 0;
+                  };
+                case w:
+                  return function (t, r) {
+                    return ((t * r) % 2) + ((t * r) % 3) == 0;
+                  };
+                case p:
+                  return function (t, r) {
+                    return (((t * r) % 2) + ((t * r) % 3)) % 2 == 0;
+                  };
+                case y:
+                  return function (t, r) {
+                    return (((t * r) % 3) + ((t + r) % 2)) % 2 == 0;
+                  };
+                default:
+                  throw "bad maskPattern:" + t;
+              }
+            }),
+            (o.getErrorCorrectPolynomial = function (t) {
+              for (var r = k([1], 0), e = 0; e < t; e += 1)
+                r = r.multiply(k([1, C.gexp(e)], 0));
+              return r;
+            }),
+            (o.getLengthInBits = function (t, r) {
+              if (1 <= r && r < 10)
+                switch (t) {
+                  case a:
+                    return 10;
+                  case u:
+                    return 9;
+                  case f:
+                  case c:
+                    return 8;
+                  default:
+                    throw "mode:" + t;
+                }
+              else if (r < 27)
+                switch (t) {
+                  case a:
+                    return 12;
+                  case u:
+                    return 11;
+                  case f:
+                    return 16;
+                  case c:
+                    return 10;
+                  default:
+                    throw "mode:" + t;
+                }
+              else {
+                if (!(r < 41)) throw "type:" + r;
+                switch (t) {
+                  case a:
+                    return 14;
+                  case u:
+                    return 13;
+                  case f:
+                    return 16;
+                  case c:
+                    return 12;
+                  default:
+                    throw "mode:" + t;
+                }
+              }
+            }),
+            (o.getLostPoint = function (t) {
+              for (var r = t.getModuleCount(), e = 0, n = 0; n < r; n += 1)
+                for (var o = 0; o < r; o += 1) {
+                  for (var i = 0, a = t.isDark(n, o), u = -1; u <= 1; u += 1)
+                    if (!(n + u < 0 || r <= n + u))
+                      for (var f = -1; f <= 1; f += 1)
+                        o + f < 0 ||
+                          r <= o + f ||
+                          (0 == u && 0 == f) ||
+                          (a == t.isDark(n + u, o + f) && (i += 1));
+                  i > 5 && (e += 3 + i - 5);
+                }
+              for (n = 0; n < r - 1; n += 1)
+                for (o = 0; o < r - 1; o += 1) {
+                  var c = 0;
+                  (t.isDark(n, o) && (c += 1),
+                    t.isDark(n + 1, o) && (c += 1),
+                    t.isDark(n, o + 1) && (c += 1),
+                    t.isDark(n + 1, o + 1) && (c += 1),
+                    (0 != c && 4 != c) || (e += 3));
+                }
+              for (n = 0; n < r; n += 1)
+                for (o = 0; o < r - 6; o += 1)
+                  t.isDark(n, o) &&
+                    !t.isDark(n, o + 1) &&
+                    t.isDark(n, o + 2) &&
+                    t.isDark(n, o + 3) &&
+                    t.isDark(n, o + 4) &&
+                    !t.isDark(n, o + 5) &&
+                    t.isDark(n, o + 6) &&
+                    (e += 40);
+              for (o = 0; o < r; o += 1)
+                for (n = 0; n < r - 6; n += 1)
+                  t.isDark(n, o) &&
+                    !t.isDark(n + 1, o) &&
+                    t.isDark(n + 2, o) &&
+                    t.isDark(n + 3, o) &&
+                    t.isDark(n + 4, o) &&
+                    !t.isDark(n + 5, o) &&
+                    t.isDark(n + 6, o) &&
+                    (e += 40);
+              var g = 0;
+              for (o = 0; o < r; o += 1)
+                for (n = 0; n < r; n += 1) t.isDark(n, o) && (g += 1);
+              return (e += (Math.abs((100 * g) / r / r - 50) / 5) * 10);
+            }),
+            o),
+        C = (function () {
+          for (
+            var t = new Array(256), r = new Array(256), e = 0;
+            e < 8;
+            e += 1
+          )
+            t[e] = 1 << e;
+          for (e = 8; e < 256; e += 1)
+            t[e] = t[e - 4] ^ t[e - 5] ^ t[e - 6] ^ t[e - 8];
+          for (e = 0; e < 255; e += 1) r[t[e]] = e;
+          var n = {
+            glog: function (t) {
+              if (t < 1) throw "glog(" + t + ")";
+              return r[t];
+            },
+            gexp: function (r) {
+              for (; r < 0;) r += 255;
+              for (; r >= 256;) r -= 255;
+              return t[r];
+            },
+          };
+          return n;
+        })();
+
+      function k(t, r) {
+        if (void 0 === t.length) throw t.length + "/" + r;
+        var e = (function () {
+          for (var e = 0; e < t.length && 0 == t[e];) e += 1;
+          for (
+            var n = new Array(t.length - e + r), o = 0;
+            o < t.length - e;
+            o += 1
+          )
+            n[o] = t[o + e];
+          return n;
+        })(),
+          n = {
+            getAt: function (t) {
+              return e[t];
+            },
+            getLength: function () {
+              return e.length;
+            },
+            multiply: function (t) {
+              for (
+                var r = new Array(n.getLength() + t.getLength() - 1), e = 0;
+                e < n.getLength();
+                e += 1
+              )
+                for (var o = 0; o < t.getLength(); o += 1)
+                  r[e + o] ^= C.gexp(C.glog(n.getAt(e)) + C.glog(t.getAt(o)));
+              return k(r, 0);
+            },
+            mod: function (t) {
+              if (n.getLength() - t.getLength() < 0) return n;
+              for (
+                var r = C.glog(n.getAt(0)) - C.glog(t.getAt(0)),
+                e = new Array(n.getLength()),
+                o = 0;
+                o < n.getLength();
+                o += 1
+              )
+                e[o] = n.getAt(o);
+              for (o = 0; o < t.getLength(); o += 1)
+                e[o] ^= C.gexp(C.glog(t.getAt(o)) + r);
+              return k(e, 0).mod(t);
+            },
+          };
+        return n;
+      }
+      var A = (function () {
+        var t = [
+          [1, 26, 19],
+          [1, 26, 16],
+          [1, 26, 13],
+          [1, 26, 9],
+          [1, 44, 34],
+          [1, 44, 28],
+          [1, 44, 22],
+          [1, 44, 16],
+          [1, 70, 55],
+          [1, 70, 44],
+          [2, 35, 17],
+          [2, 35, 13],
+          [1, 100, 80],
+          [2, 50, 32],
+          [2, 50, 24],
+          [4, 25, 9],
+          [1, 134, 108],
+          [2, 67, 43],
+          [2, 33, 15, 2, 34, 16],
+          [2, 33, 11, 2, 34, 12],
+          [2, 86, 68],
+          [4, 43, 27],
+          [4, 43, 19],
+          [4, 43, 15],
+          [2, 98, 78],
+          [4, 49, 31],
+          [2, 32, 14, 4, 33, 15],
+          [4, 39, 13, 1, 40, 14],
+          [2, 121, 97],
+          [2, 60, 38, 2, 61, 39],
+          [4, 40, 18, 2, 41, 19],
+          [4, 40, 14, 2, 41, 15],
+          [2, 146, 116],
+          [3, 58, 36, 2, 59, 37],
+          [4, 36, 16, 4, 37, 17],
+          [4, 36, 12, 4, 37, 13],
+          [2, 86, 68, 2, 87, 69],
+          [4, 69, 43, 1, 70, 44],
+          [6, 43, 19, 2, 44, 20],
+          [6, 43, 15, 2, 44, 16],
+          [4, 101, 81],
+          [1, 80, 50, 4, 81, 51],
+          [4, 50, 22, 4, 51, 23],
+          [3, 36, 12, 8, 37, 13],
+          [2, 116, 92, 2, 117, 93],
+          [6, 58, 36, 2, 59, 37],
+          [4, 46, 20, 6, 47, 21],
+          [7, 42, 14, 4, 43, 15],
+          [4, 133, 107],
+          [8, 59, 37, 1, 60, 38],
+          [8, 44, 20, 4, 45, 21],
+          [12, 33, 11, 4, 34, 12],
+          [3, 145, 115, 1, 146, 116],
+          [4, 64, 40, 5, 65, 41],
+          [11, 36, 16, 5, 37, 17],
+          [11, 36, 12, 5, 37, 13],
+          [5, 109, 87, 1, 110, 88],
+          [5, 65, 41, 5, 66, 42],
+          [5, 54, 24, 7, 55, 25],
+          [11, 36, 12, 7, 37, 13],
+          [5, 122, 98, 1, 123, 99],
+          [7, 73, 45, 3, 74, 46],
+          [15, 43, 19, 2, 44, 20],
+          [3, 45, 15, 13, 46, 16],
+          [1, 135, 107, 5, 136, 108],
+          [10, 74, 46, 1, 75, 47],
+          [1, 50, 22, 15, 51, 23],
+          [2, 42, 14, 17, 43, 15],
+          [5, 150, 120, 1, 151, 121],
+          [9, 69, 43, 4, 70, 44],
+          [17, 50, 22, 1, 51, 23],
+          [2, 42, 14, 19, 43, 15],
+          [3, 141, 113, 4, 142, 114],
+          [3, 70, 44, 11, 71, 45],
+          [17, 47, 21, 4, 48, 22],
+          [9, 39, 13, 16, 40, 14],
+          [3, 135, 107, 5, 136, 108],
+          [3, 67, 41, 13, 68, 42],
+          [15, 54, 24, 5, 55, 25],
+          [15, 43, 15, 10, 44, 16],
+          [4, 144, 116, 4, 145, 117],
+          [17, 68, 42],
+          [17, 50, 22, 6, 51, 23],
+          [19, 46, 16, 6, 47, 17],
+          [2, 139, 111, 7, 140, 112],
+          [17, 74, 46],
+          [7, 54, 24, 16, 55, 25],
+          [34, 37, 13],
+          [4, 151, 121, 5, 152, 122],
+          [4, 75, 47, 14, 76, 48],
+          [11, 54, 24, 14, 55, 25],
+          [16, 45, 15, 14, 46, 16],
+          [6, 147, 117, 4, 148, 118],
+          [6, 73, 45, 14, 74, 46],
+          [11, 54, 24, 16, 55, 25],
+          [30, 46, 16, 2, 47, 17],
+          [8, 132, 106, 4, 133, 107],
+          [8, 75, 47, 13, 76, 48],
+          [7, 54, 24, 22, 55, 25],
+          [22, 45, 15, 13, 46, 16],
+          [10, 142, 114, 2, 143, 115],
+          [19, 74, 46, 4, 75, 47],
+          [28, 50, 22, 6, 51, 23],
+          [33, 46, 16, 4, 47, 17],
+          [8, 152, 122, 4, 153, 123],
+          [22, 73, 45, 3, 74, 46],
+          [8, 53, 23, 26, 54, 24],
+          [12, 45, 15, 28, 46, 16],
+          [3, 147, 117, 10, 148, 118],
+          [3, 73, 45, 23, 74, 46],
+          [4, 54, 24, 31, 55, 25],
+          [11, 45, 15, 31, 46, 16],
+          [7, 146, 116, 7, 147, 117],
+          [21, 73, 45, 7, 74, 46],
+          [1, 53, 23, 37, 54, 24],
+          [19, 45, 15, 26, 46, 16],
+          [5, 145, 115, 10, 146, 116],
+          [19, 75, 47, 10, 76, 48],
+          [15, 54, 24, 25, 55, 25],
+          [23, 45, 15, 25, 46, 16],
+          [13, 145, 115, 3, 146, 116],
+          [2, 74, 46, 29, 75, 47],
+          [42, 54, 24, 1, 55, 25],
+          [23, 45, 15, 28, 46, 16],
+          [17, 145, 115],
+          [10, 74, 46, 23, 75, 47],
+          [10, 54, 24, 35, 55, 25],
+          [19, 45, 15, 35, 46, 16],
+          [17, 145, 115, 1, 146, 116],
+          [14, 74, 46, 21, 75, 47],
+          [29, 54, 24, 19, 55, 25],
+          [11, 45, 15, 46, 46, 16],
+          [13, 145, 115, 6, 146, 116],
+          [14, 74, 46, 23, 75, 47],
+          [44, 54, 24, 7, 55, 25],
+          [59, 46, 16, 1, 47, 17],
+          [12, 151, 121, 7, 152, 122],
+          [12, 75, 47, 26, 76, 48],
+          [39, 54, 24, 14, 55, 25],
+          [22, 45, 15, 41, 46, 16],
+          [6, 151, 121, 14, 152, 122],
+          [6, 75, 47, 34, 76, 48],
+          [46, 54, 24, 10, 55, 25],
+          [2, 45, 15, 64, 46, 16],
+          [17, 152, 122, 4, 153, 123],
+          [29, 74, 46, 14, 75, 47],
+          [49, 54, 24, 10, 55, 25],
+          [24, 45, 15, 46, 46, 16],
+          [4, 152, 122, 18, 153, 123],
+          [13, 74, 46, 32, 75, 47],
+          [48, 54, 24, 14, 55, 25],
+          [42, 45, 15, 32, 46, 16],
+          [20, 147, 117, 4, 148, 118],
+          [40, 75, 47, 7, 76, 48],
+          [43, 54, 24, 22, 55, 25],
+          [10, 45, 15, 67, 46, 16],
+          [19, 148, 118, 6, 149, 119],
+          [18, 75, 47, 31, 76, 48],
+          [34, 54, 24, 34, 55, 25],
+          [20, 45, 15, 61, 46, 16],
+        ],
+          r = function (t, r) {
+            var e = {};
+            return ((e.totalCount = t), (e.dataCount = r), e);
+          },
+          e = {};
+        return (
+          (e.getRSBlocks = function (e, n) {
+            var o = (function (r, e) {
+              switch (e) {
+                case g.L:
+                  return t[4 * (r - 1) + 0];
+                case g.M:
+                  return t[4 * (r - 1) + 1];
+                case g.Q:
+                  return t[4 * (r - 1) + 2];
+                case g.H:
+                  return t[4 * (r - 1) + 3];
+                default:
+                  return;
+              }
+            })(e, n);
+            if (void 0 === o)
+              throw (
+                "bad rs block @ typeNumber:" +
+                e +
+                "/errorCorrectionLevel:" +
+                n
+              );
+            for (var i = o.length / 3, a = [], u = 0; u < i; u += 1)
+              for (
+                var f = o[3 * u + 0],
+                c = o[3 * u + 1],
+                l = o[3 * u + 2],
+                h = 0;
+                h < f;
+                h += 1
+              )
+                a.push(r(c, l));
+            return a;
+          }),
+          e
+        );
+      })(),
+        b = function () {
+          var t = [],
+            r = 0,
+            e = {
+              getBuffer: function () {
+                return t;
+              },
+              getAt: function (r) {
+                var e = Math.floor(r / 8);
+                return 1 == ((t[e] >>> (7 - (r % 8))) & 1);
+              },
+              put: function (t, r) {
+                for (var n = 0; n < r; n += 1)
+                  e.putBit(1 == ((t >>> (r - n - 1)) & 1));
+              },
+              getLengthInBits: function () {
+                return r;
+              },
+              putBit: function (e) {
+                var n = Math.floor(r / 8);
+                (t.length <= n && t.push(0),
+                  e && (t[n] |= 128 >>> (r % 8)),
+                  (r += 1));
+              },
+            };
+          return e;
+        },
+        M = function (t) {
+          var r = a,
+            e = t,
+            n = {
+              getMode: function () {
+                return r;
+              },
+              getLength: function (t) {
+                return e.length;
+              },
+              write: function (t) {
+                for (var r = e, n = 0; n + 2 < r.length;)
+                  (t.put(o(r.substring(n, n + 3)), 10), (n += 3));
+                n < r.length &&
+                  (r.length - n == 1
+                    ? t.put(o(r.substring(n, n + 1)), 4)
+                    : r.length - n == 2 &&
+                    t.put(o(r.substring(n, n + 2)), 7));
+              },
+            },
+            o = function (t) {
+              for (var r = 0, e = 0; e < t.length; e += 1)
+                r = 10 * r + i(t.charAt(e));
+              return r;
+            },
+            i = function (t) {
+              if ("0" <= t && t <= "9")
+                return t.charCodeAt(0) - "0".charCodeAt(0);
+              throw "illegal char :" + t;
+            };
+          return n;
+        },
+        x = function (t) {
+          var r = u,
+            e = t,
+            n = {
+              getMode: function () {
+                return r;
+              },
+              getLength: function (t) {
+                return e.length;
+              },
+              write: function (t) {
+                for (var r = e, n = 0; n + 1 < r.length;)
+                  (t.put(45 * o(r.charAt(n)) + o(r.charAt(n + 1)), 11),
+                    (n += 2));
+                n < r.length && t.put(o(r.charAt(n)), 6);
+              },
+            },
+            o = function (t) {
+              if ("0" <= t && t <= "9")
+                return t.charCodeAt(0) - "0".charCodeAt(0);
+              if ("A" <= t && t <= "Z")
+                return t.charCodeAt(0) - "A".charCodeAt(0) + 10;
+              switch (t) {
+                case " ":
+                  return 36;
+                case "$":
+                  return 37;
+                case "%":
+                  return 38;
+                case "*":
+                  return 39;
+                case "+":
+                  return 40;
+                case "-":
+                  return 41;
+                case ".":
+                  return 42;
+                case "/":
+                  return 43;
+                case ":":
+                  return 44;
+                default:
+                  throw "illegal char :" + t;
+              }
+            };
+          return n;
+        },
+        m = function (r) {
+          var e = f,
+            n = t.stringToBytes(r),
+            o = {
+              getMode: function () {
+                return e;
+              },
+              getLength: function (t) {
+                return n.length;
+              },
+              write: function (t) {
+                for (var r = 0; r < n.length; r += 1) t.put(n[r], 8);
+              },
+            };
+          return o;
+        },
+        L = function (r) {
+          var e = c,
+            n = t.stringToBytesFuncs.SJIS;
+          if (!n) throw "sjis not supported.";
+          !(function () {
+            var t = n("友");
+            if (2 != t.length || 38726 != ((t[0] << 8) | t[1]))
+              throw "sjis not supported.";
+          })();
+          var o = n(r),
+            i = {
+              getMode: function () {
+                return e;
+              },
+              getLength: function (t) {
+                return ~~(o.length / 2);
+              },
+              write: function (t) {
+                for (var r = o, e = 0; e + 1 < r.length;) {
+                  var n = ((255 & r[e]) << 8) | (255 & r[e + 1]);
+                  if (33088 <= n && n <= 40956) n -= 33088;
+                  else {
+                    if (!(57408 <= n && n <= 60351))
+                      throw "illegal char at " + (e + 1) + "/" + n;
+                    n -= 49472;
+                  }
+                  ((n = 192 * ((n >>> 8) & 255) + (255 & n)),
+                    t.put(n, 13),
+                    (e += 2));
+                }
+                if (e < r.length) throw "illegal char at " + (e + 1);
+              },
+            };
+          return i;
+        },
+        D = function () {
+          var t = [],
+            r = {
+              writeByte: function (r) {
+                t.push(255 & r);
+              },
+              writeShort: function (t) {
+                (r.writeByte(t), r.writeByte(t >>> 8));
+              },
+              writeBytes: function (t, e, n) {
+                ((e = e || 0), (n = n || t.length));
+                for (var o = 0; o < n; o += 1) r.writeByte(t[o + e]);
+              },
+              writeString: function (t) {
+                for (var e = 0; e < t.length; e += 1)
+                  r.writeByte(t.charCodeAt(e));
+              },
+              toByteArray: function () {
+                return t;
+              },
+              toString: function () {
+                var r = "";
+                r += "[";
+                for (var e = 0; e < t.length; e += 1)
+                  (e > 0 && (r += ","), (r += t[e]));
+                return (r += "]");
+              },
+            };
+          return r;
+        },
+        S = function (t) {
+          var r = t,
+            e = 0,
+            n = 0,
+            o = 0,
+            i = {
+              read: function () {
+                for (; o < 8;) {
+                  if (e >= r.length) {
+                    if (0 == o) return -1;
+                    throw "unexpected end of file./" + o;
+                  }
+                  var t = r.charAt(e);
+                  if (((e += 1), "=" == t)) return ((o = 0), -1);
+                  t.match(/^\s$/) ||
+                    ((n = (n << 6) | a(t.charCodeAt(0))), (o += 6));
+                }
+                var i = (n >>> (o - 8)) & 255;
+                return ((o -= 8), i);
+              },
+            },
+            a = function (t) {
+              if (65 <= t && t <= 90) return t - 65;
+              if (97 <= t && t <= 122) return t - 97 + 26;
+              if (48 <= t && t <= 57) return t - 48 + 52;
+              if (43 == t) return 62;
+              if (47 == t) return 63;
+              throw "c:" + t;
+            };
+          return i;
+        },
+        I = function (t, r, e) {
+          for (
+            var n = (function (t, r) {
+              var e = t,
+                n = r,
+                o = new Array(t * r),
+                i = {
+                  setPixel: function (t, r, n) {
+                    o[r * e + t] = n;
+                  },
+                  write: function (t) {
+                    (t.writeString("GIF87a"),
+                      t.writeShort(e),
+                      t.writeShort(n),
+                      t.writeByte(128),
+                      t.writeByte(0),
+                      t.writeByte(0),
+                      t.writeByte(0),
+                      t.writeByte(0),
+                      t.writeByte(0),
+                      t.writeByte(255),
+                      t.writeByte(255),
+                      t.writeByte(255),
+                      t.writeString(","),
+                      t.writeShort(0),
+                      t.writeShort(0),
+                      t.writeShort(e),
+                      t.writeShort(n),
+                      t.writeByte(0));
+                    var r = a(2);
+                    t.writeByte(2);
+                    for (var o = 0; r.length - o > 255;)
+                      (t.writeByte(255),
+                        t.writeBytes(r, o, 255),
+                        (o += 255));
+                    (t.writeByte(r.length - o),
+                      t.writeBytes(r, o, r.length - o),
+                      t.writeByte(0),
+                      t.writeString(";"));
+                  },
+                },
+                a = function (t) {
+                  for (
+                    var r = 1 << t,
+                    e = 1 + (1 << t),
+                    n = t + 1,
+                    i = u(),
+                    a = 0;
+                    a < r;
+                    a += 1
+                  )
+                    i.add(String.fromCharCode(a));
+                  (i.add(String.fromCharCode(r)),
+                    i.add(String.fromCharCode(e)));
+                  var f,
+                    c,
+                    g,
+                    l = D(),
+                    h =
+                      ((f = l),
+                        (c = 0),
+                        (g = 0),
+                      {
+                        write: function (t, r) {
+                          if (t >>> r != 0) throw "length over";
+                          for (; c + r >= 8;)
+                            (f.writeByte(255 & ((t << c) | g)),
+                              (r -= 8 - c),
+                              (t >>>= 8 - c),
+                              (g = 0),
+                              (c = 0));
+                          ((g |= t << c), (c += r));
+                        },
+                        flush: function () {
+                          c > 0 && f.writeByte(g);
+                        },
+                      });
+                  h.write(r, n);
+                  var s = 0,
+                    v = String.fromCharCode(o[s]);
+                  for (s += 1; s < o.length;) {
+                    var d = String.fromCharCode(o[s]);
+                    ((s += 1),
+                      i.contains(v + d)
+                        ? (v += d)
+                        : (h.write(i.indexOf(v), n),
+                          i.size() < 4095 &&
+                          (i.size() == 1 << n && (n += 1), i.add(v + d)),
+                          (v = d)));
+                  }
+                  return (
+                    h.write(i.indexOf(v), n),
+                    h.write(e, n),
+                    h.flush(),
+                    l.toByteArray()
+                  );
+                },
+                u = function () {
+                  var t = {},
+                    r = 0,
+                    e = {
+                      add: function (n) {
+                        if (e.contains(n)) throw "dup key:" + n;
+                        ((t[n] = r), (r += 1));
+                      },
+                      size: function () {
+                        return r;
+                      },
+                      indexOf: function (r) {
+                        return t[r];
+                      },
+                      contains: function (r) {
+                        return void 0 !== t[r];
+                      },
+                    };
+                  return e;
+                };
+              return i;
+            })(t, r),
+            o = 0;
+            o < r;
+            o += 1
+          )
+            for (var i = 0; i < t; i += 1) n.setPixel(i, o, e(i, o));
+          var a = D();
+          n.write(a);
+          for (
+            var u = (function () {
+              var t = 0,
+                r = 0,
+                e = 0,
+                n = "",
+                o = {},
+                i = function (t) {
+                  n += String.fromCharCode(a(63 & t));
+                },
+                a = function (t) {
+                  if (t < 0);
+                  else {
+                    if (t < 26) return 65 + t;
+                    if (t < 52) return t - 26 + 97;
+                    if (t < 62) return t - 52 + 48;
+                    if (62 == t) return 43;
+                    if (63 == t) return 47;
+                  }
+                  throw "n:" + t;
+                };
+              return (
+                (o.writeByte = function (n) {
+                  for (t = (t << 8) | (255 & n), r += 8, e += 1; r >= 6;)
+                    (i(t >>> (r - 6)), (r -= 6));
+                }),
+                (o.flush = function () {
+                  if (
+                    (r > 0 && (i(t << (6 - r)), (t = 0), (r = 0)),
+                      e % 3 != 0)
+                  )
+                    for (var o = 3 - (e % 3), a = 0; a < o; a += 1)
+                      n += "=";
+                }),
+                (o.toString = function () {
+                  return n;
+                }),
+                o
+              );
+            })(),
+            f = a.toByteArray(),
+            c = 0;
+            c < f.length;
+            c += 1
+          )
+            u.writeByte(f[c]);
+          return (u.flush(), "data:image/gif;base64," + u);
+        };
+      return t;
+    })();
+    ((qrcode.stringToBytesFuncs["UTF-8"] = function (t) {
+      return (function (t) {
+        for (var r = [], e = 0; e < t.length; e++) {
+          var n = t.charCodeAt(e);
+          n < 128
+            ? r.push(n)
+            : n < 2048
+              ? r.push(192 | (n >> 6), 128 | (63 & n))
+              : n < 55296 || n >= 57344
+                ? r.push(
+                  224 | (n >> 12),
+                  128 | ((n >> 6) & 63),
+                  128 | (63 & n),
+                )
+                : (e++,
+                  (n =
+                    65536 + (((1023 & n) << 10) | (1023 & t.charCodeAt(e)))),
+                  r.push(
+                    240 | (n >> 18),
+                    128 | ((n >> 12) & 63),
+                    128 | ((n >> 6) & 63),
+                    128 | (63 & n),
+                  ));
+        }
+        return r;
+      })(t);
+    }),
+      (function (t) {
+        "function" == typeof define && define.amd
+          ? define([], t)
+          : "object" == typeof exports && (module.exports = t());
+      })(function () {
+        return qrcode;
+      }));
+    //# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+  </script>
+  <!-- 以下是表格处理库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <!-- 二维码相关 -->
+  <style>
+    /* ================================================================
+       Bright Studio — Impeccable Light Design System
+       Clean editorial aesthetic: ivory surfaces, refined blue accent,
+       generous whitespace, sharp typography. No AI gradients or glow.
+       ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Surfaces — warm ivory/paper tones */
+      --bg-root:       oklch(96.5% 0.004 95);
+      --bg-surface:    oklch(100% 0 0);
+      --bg-elevated:   oklch(98.5% 0.003 95);
+      --bg-hover:      oklch(94% 0.006 95);
+      --bg-input:      oklch(100% 0 0);
+      /* Borders — cool gray, subtle */
+      --border-subtle: oklch(0% 0 0 / 0.06);
+      --border-mid:    oklch(0% 0 0 / 0.12);
+      --border-active: oklch(54% 0.07 250);
+      /* Accent — refined blue, professional and calm */
+      --accent:        oklch(54% 0.07 250);
+      --accent-dim:    oklch(54% 0.07 250 / 0.10);
+      --accent-strong: oklch(48% 0.08 252);
+      /* Semantic */
+      --success:       oklch(58% 0.18 145);
+      --success-bg:    oklch(58% 0.18 145 / 0.08);
+      --warning:       oklch(65% 0.18 75);
+      --warning-bg:    oklch(65% 0.18 75 / 0.08);
+      --danger:        oklch(55% 0.20 20);
+      --danger-bg:     oklch(55% 0.20 20 / 0.07);
+      --info-bg:       oklch(54% 0.07 250 / 0.05);
+      /* Text — high contrast on light surfaces */
+      --text-primary:   oklch(22% 0.003 260);
+      --text-secondary: oklch(42% 0.003 260);
+      --text-muted:     oklch(52% 0.003 260);
+      /* Radii */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      /* Shadows — delicate paper-like depth */
+      --shadow-sm: 0 1px 3px oklch(0% 0 0 / 0.04);
+      --shadow-md: 0 2px 8px oklch(0% 0 0 / 0.06);
+      --shadow-lg: 0 4px 20px oklch(0% 0 0 / 0.08);
+      /* Motion */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-fast: 120ms;
+      --duration-mid: 220ms;
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "SF Mono", Consolas, monospace;
+    }
+
+    /* ——— 纯白主题 ——— */
+    [data-theme="tech"] {
+      --bg-root:       oklch(100% 0 0);
+      --bg-surface:    oklch(100% 0 0);
+      --bg-elevated:   oklch(98% 0 0);
+      --bg-hover:      oklch(95% 0 0);
+      --bg-input:      oklch(100% 0 0);
+      --border-subtle: oklch(15% 0 0 / 0.08);
+      --border-mid:    oklch(15% 0 0 / 0.14);
+      --border-active: oklch(55% 0.12 250);
+      --accent:        oklch(55% 0.12 250);
+      --accent-dim:    oklch(55% 0.12 250 / 0.10);
+      --accent-strong: oklch(48% 0.14 250);
+      --success:       oklch(58% 0.18 145);
+      --success-bg:    oklch(58% 0.18 145 / 0.08);
+      --warning:       oklch(65% 0.18 75);
+      --warning-bg:    oklch(65% 0.18 75 / 0.08);
+      --danger:        oklch(55% 0.20 20);
+      --danger-bg:     oklch(55% 0.20 20 / 0.07);
+      --info-bg:       oklch(55% 0.12 250 / 0.06);
+      --text-primary:   oklch(18% 0 0);
+      --text-secondary: oklch(40% 0 0);
+      --text-muted:     oklch(55% 0 0);
+      --shadow-sm: 0 1px 3px oklch(0% 0 0 / 0.06);
+      --shadow-md: 0 2px 8px oklch(0% 0 0 / 0.08);
+      --shadow-lg: 0 4px 16px oklch(0% 0 0 / 0.10);
+    }
+
+    /* 纯白 – 白底 */
+    body[data-theme="tech"] {
+      background: var(--bg-root);
+    }
+    [data-theme="tech"] .container {
+      border-color: oklch(15% 0 0 / 0.08);
+      box-shadow: 0 2px 12px oklch(0% 0 0 / 0.05);
+    }
+    [data-theme="tech"] header {
+      border-bottom-color: oklch(15% 0 0 / 0.06);
+    }
+
+    /* ——— 动漫风主题 ——— */
+    [data-theme="anime"] {
+      --bg-root:       oklch(95% 0.012 8);
+      --bg-surface:    oklch(98% 0.008 8);
+      --bg-elevated:   oklch(96% 0.010 12);
+      --bg-hover:      oklch(92% 0.015 8);
+      --bg-input:      oklch(98.5% 0.005 8);
+      --border-subtle: oklch(20% 0.02 3 / 0.08);
+      --border-mid:    oklch(20% 0.02 3 / 0.14);
+      --border-active: oklch(62% 0.12 350);
+      --accent:        oklch(62% 0.12 350);
+      --accent-dim:    oklch(62% 0.12 350 / 0.10);
+      --accent-strong: oklch(50% 0.14 345);
+      --success:       oklch(58% 0.18 145);
+      --success-bg:    oklch(58% 0.18 145 / 0.08);
+      --warning:       oklch(65% 0.18 75);
+      --warning-bg:    oklch(65% 0.18 75 / 0.08);
+      --danger:        oklch(55% 0.20 20);
+      --danger-bg:     oklch(55% 0.20 20 / 0.07);
+      --info-bg:       oklch(62% 0.12 350 / 0.06);
+      --text-primary:   oklch(22% 0.005 350);
+      --text-secondary: oklch(40% 0.005 350);
+      --text-muted:     oklch(50% 0.004 350);
+    }
+
+    /* 动漫风 – 背景装饰人物 */
+    body[data-theme="anime"]::before {
+      content: "🌸\A　　★\A　　🌸\A　★\A🌸";
+      white-space: pre;
+      position: fixed;
+      top: 60px;
+      right: 30px;
+      font-size: 48px;
+      line-height: 1.2;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+      color: oklch(62% 0.12 350);
+    }
+    body[data-theme="anime"]::after {
+      content: "(◕‿◕✿)";
+      position: fixed;
+      bottom: 60px;
+      left: 40px;
+      font-size: 80px;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+      color: oklch(55% 0.14 340);
+    }
+    [data-theme="anime"] .container {
+      border-color: oklch(62% 0.12 350 / 0.15);
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-root);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 24px 16px 40px;
+      min-height: 100vh;
+    }
+
+    /* ================================================================
+       CONTAINER — clean white card with thin border
+       ================================================================ */
+    .container {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+      padding: 0 28px 28px;
+    }
+
+    header {
+      padding: 24px 0 4px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    /* Theme switcher */
+    .theme-switcher {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color var(--duration-fast) var(--ease-out-expo),
+                  transform var(--duration-fast) var(--ease-out-expo);
+    }
+    .theme-dot:hover { transform: scale(1.18); }
+    .theme-dot.active { border-color: var(--accent); }
+    .theme-dot[data-theme="warm"] { background: oklch(88% 0.04 90); }
+    .theme-dot[data-theme="tech"] { background: oklch(92% 0 0); border: 2px solid oklch(15% 0 0 / 0.15); }
+    .theme-dot[data-theme="anime"] { background: oklch(72% 0.14 5); }
+
+    /* ================================================================
+       LAYOUT GRID
+       ================================================================ */
+    .settings-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .settings-panel { grid-template-columns: 1fr; }
+    }
+
+    /* ================================================================
+       SECTIONS
+       ================================================================ */
+    .section {
+      padding: 15px 20px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    /* ================================================================
+       FORM INPUTS
+       ================================================================ */
+    .form-group { margin-bottom: 12px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: var(--font-mono);
+      transition: border-color var(--duration-fast) var(--ease-out-expo),
+                  box-shadow var(--duration-fast) var(--ease-out-expo);
+      resize: vertical;
+      min-height: 125px;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder { color: var(--text-muted); }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-family: var(--font-sans);
+      transition: border-color var(--duration-fast) var(--ease-out-expo),
+                  box-shadow var(--duration-fast) var(--ease-out-expo);
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    /* ================================================================
+       RANGE SLIDERS
+       ================================================================ */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border-mid);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid white;
+      box-shadow: 0 0 0 3px var(--accent-dim), var(--shadow-sm);
+      transition: box-shadow var(--duration-fast) var(--ease-out-expo);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 5px var(--accent-dim), var(--shadow-sm);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid white;
+    }
+
+    .slider-value {
+      min-width: 36px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--accent-strong);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================================================================
+       BUTTONS
+       ================================================================ */
+    button {
+      padding: 8px 16px;
+      color: var(--text-primary);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.82rem;
+      font-family: var(--font-sans);
+      background: var(--bg-surface);
+      transition:
+        background var(--duration-fast) var(--ease-out-expo),
+        border-color var(--duration-fast) var(--ease-out-expo),
+        color var(--duration-fast) var(--ease-out-expo),
+        box-shadow var(--duration-fast) var(--ease-out-expo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    button:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-mid);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    button.primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    button.success:hover { filter: brightness(0.85); }
+
+    button.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    button.danger:hover { filter: brightness(0.85); }
+
+    button.secondary {
+      background: transparent;
+      border-color: var(--border-mid);
+      color: var(--text-secondary);
+    }
+    button.secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-mid);
+      color: var(--text-primary);
+    }
+    button.warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #fff;
+    }
+    button.warning:hover { filter: brightness(0.85); }
+
+    /* ================================================================
+       TIMER SECTION
+       ================================================================ */
+    .timer-section {
+      background: var(--info-bg);
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .timer-section h2 { margin-bottom: 12px; }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-strong);
+      margin-top: 4px;
+      padding: 4px 14px;
+      background: var(--info-bg);
+      border-radius: var(--radius-sm);
+      display: inline-block;
+      min-width: 56px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border-subtle);
+    }
+    .timer-display.timer-danger { color: var(--danger); }
+    .timer-display.timer-warn  { color: var(--warning); }
+
+    .auto-timer-info {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      font-size: 0.78rem;
+      border: 1px solid var(--success-bg);
+    }
+
+    /* ================================================================
+       ACCOUNT TEST SECTION
+       ================================================================ */
+    #testPerson {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #testPerson #testPersonName { flex: 4; min-width: 60px; }
+    #testPerson #testGroup { flex: 2; min-width: 60px; }
+    #testPerson #testApp { flex: 2; min-width: 70px; }
+
+    #testBtn {
+      display: flex;
+      gap: 8px;
+      padding-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    #testInfo {
+      display: flex;
+      justify-content: space-around;
+      list-style: none;
+      background: var(--bg-elevated);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+      border: 1px solid var(--border-subtle);
+    }
+
+    #testInfo li {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    #testInfo span { color: var(--text-primary); }
+
+    #testInfo .numTxt, #testInfo .timeTxt {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    #testInfo .testNum, #testInfo .testTime {
+      color: var(--accent-strong);
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================================================================
+       POSITION / QR TYPE SELECTORS
+       ================================================================ */
+    .position-selector,
+    .qr-type-selector {
+      display: flex;
+      gap: 4px;
+    }
+
+    .position-btn,
+    .qr-type-btn {
+      flex: 1;
+      text-align: center;
+      padding: 7px 12px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      transition: all var(--duration-fast) var(--ease-out-expo);
+    }
+
+    .position-btn.active,
+    .qr-type-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+
+    .position-btn:hover:not(.active),
+    .qr-type-btn:hover:not(.active) {
+      border-color: var(--border-active);
+      color: var(--text-primary);
+    }
+
+    /* ================================================================
+       COMBINED SECTION
+       ================================================================ */
+    .combined-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .combined-section .section {
+      margin-bottom: 0;
+      border-radius: 0;
+    }
+
+    .combined-section .section:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .combined-section .section:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .color-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .color-inputs { grid-template-columns: 1fr; }
+    }
+
+    /* ================================================================
+       PREVIEW SECTION & QR CODE
+       ================================================================ */
+    .preview-section {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 0px 20px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    #qrcode-container {
+      width: 100%;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      border: 1px dashed var(--border-mid);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      margin-bottom: 16px;
+      transition: border-color var(--duration-fast) var(--ease-out-expo);
+    }
+
+    #qrcode {
+      display: inline-block;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preview-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .position-left    { justify-content: flex-start; }
+    .position-center  { justify-content: center; }
+    .position-right   { justify-content: flex-end; }
+
+    /* ================================================================
+       FEEDBACK & STATES
+       ================================================================ */
+    .loading {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .success-message {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 1px solid var(--success-bg);
+    }
+
+    .device-warning {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-bg);
+      color: var(--warning);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+
+    .troubleshoot-section {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-bg);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+    }
+
+    .troubleshoot-section h3 {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .troubleshoot-section ul { padding-left: 20px; }
+    .troubleshoot-section li {
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ================================================================
+       TABLE
+       ================================================================ */
+    .table-main-wrapper {
+      min-width: 370px;
+      position: relative;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-surface);
+      margin-top: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-info {
+      background: var(--bg-elevated);
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      column-gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .stats {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+    }
+
+    .stats span {
+      font-weight: 600;
+      color: var(--accent-strong);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-container {
+      width: 100%;
+      height: 160px;
+      overflow: auto;
+      position: relative;
+      background: var(--bg-surface);
+    }
+
+    .table-container::-webkit-scrollbar { width: 5px; height: 5px; }
+    .table-container::-webkit-scrollbar-track { background: transparent; }
+    .table-container::-webkit-scrollbar-thumb {
+      background: oklch(0% 0 0 / 0.12);
+      border-radius: 3px;
+    }
+
+    .fixed-table {
+      border-collapse: collapse;
+      white-space: nowrap;
+      min-width: 300px;
+      background: var(--bg-surface);
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    .fixed-table thead tr {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .fixed-table thead th {
+      position: sticky;
+      top: 0;
+      background: oklch(35% 0.002 255);
+      color: #fff;
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 6px;
+      text-align: center;
+      border-bottom: 2px solid oklch(25% 0.002 255);
+      z-index: 20;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fixed-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      background: var(--bg-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fixed-table tbody tr:hover td {
+      background: oklch(95% 0.004 250);
+    }
+
+    .fixed-table th:nth-child(1), .fixed-table td:nth-child(1) { width: 50px; }
+    .fixed-table th:nth-child(2), .fixed-table td:nth-child(2) { width: 50px; }
+    .fixed-table th:nth-child(3), .fixed-table td:nth-child(3) { width: 40px; }
+    .fixed-table th:nth-child(4), .fixed-table td:nth-child(4) { width: 40px; }
+    .fixed-table th:nth-child(5), .fixed-table td:nth-child(5) { width: 60px; }
+    .fixed-table th:nth-child(6), .fixed-table td:nth-child(6) { width: 60px; }
+
+    .fixed-table td:nth-child(3),
+    .fixed-table td:nth-child(4),
+    .fixed-table td:nth-child(5),
+    .fixed-table td:nth-child(6) {
+      font-weight: 500;
+      font-family: var(--font-mono);
+    }
+
+    .speed-fast   { color: var(--success); font-weight: 600; }
+    .speed-medium { color: var(--warning); font-weight: 500; }
+    .speed-slow   { color: var(--danger); font-weight: 600; }
+
+    /* ================================================================
+       TOAST NOTIFICATIONS
+       ================================================================ */
+    #toast-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 999999;
+    }
+
+    .toast {
+      min-width: 320px;
+      max-width: 420px;
+      padding: 14px 18px;
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 32px oklch(0% 0 0 / 0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+      transform: translateY(-120%);
+      opacity: 0;
+      transition: transform 0.45s var(--ease-out-expo),
+                  opacity 0.35s var(--ease-out-expo);
+    }
+
+    .toast.show {
+      transform: translateY(16vh);
+      opacity: 1;
+    }
+
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.success .toast-icon {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.error .toast-icon {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .toast-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toast-content { flex: 1; }
+    .toast-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .toast-message {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out-expo);
+      flex-shrink: 0;
+      border: none;
+    }
+    .toast-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* ================================================================
+       FOOTER
+       ================================================================ */
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 12px 0;
+      opacity: 0.7;
+    }
+
+    /* ================================================================
+       RESPONSIVE
+       ================================================================ */
+    @media (max-width: 768px) {
+      body { padding: 0; }
+      .container {
+        padding: 0 14px 20px;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        min-height: 100vh;
+      }
+
+      .section { padding: 14px 16px; }
+
+      .table-main-wrapper {
+        min-width: auto;
+        overflow-x: auto;
+      }
+    }
+
+    /* ——— 纯白组件覆盖 ——— */
+    [data-theme="tech"] .fixed-table thead th {
+      background: oklch(96% 0 0);
+      border-bottom: 1px solid oklch(15% 0 0 / 0.08);
+      color: var(--text-primary);
+    }
+    [data-theme="tech"] .fixed-table tbody td {
+      border-bottom-color: oklch(15% 0 0 / 0.05);
+    }
+    [data-theme="tech"] .fixed-table tbody tr:hover td {
+      background: oklch(97% 0 0);
+    }
+    [data-theme="tech"] textarea,
+    [data-theme="tech"] input[type="text"],
+    [data-theme="tech"] select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-mid);
+    }
+    [data-theme="tech"] textarea:focus,
+    [data-theme="tech"] input[type="text"]:focus,
+    [data-theme="tech"] select:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px oklch(55% 0.12 250 / 0.12);
+    }
+    [data-theme="tech"] .toast {
+      background: oklch(100% 0 0);
+      border: 1px solid oklch(15% 0 0 / 0.08);
+      box-shadow: 0 4px 16px oklch(0% 0 0 / 0.08);
+    }
+    [data-theme="tech"] .close-btn {
+      background: oklch(0% 0 0 / 0.04);
+      border: 1px solid oklch(0% 0 0 / 0.08);
+    }
+    [data-theme="tech"] .btn.secondary {
+      background: oklch(0% 0 0 / 0.03);
+      border-color: oklch(0% 0 0 / 0.10);
+      color: var(--text-primary);
+    }
+    [data-theme="tech"] .btn.secondary:hover {
+      background: oklch(0% 0 0 / 0.06);
+    }
+
+    /* ——— 动漫风主题组件级覆盖 ——— */
+    [data-theme="anime"] .fixed-table thead th {
+      background: oklch(62% 0.12 350);
+      border-bottom-color: oklch(50% 0.14 345);
+    }
+
+    /* ================================================================
+       REDUCED MOTION
+       ================================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>账号测试专用版本</h1>
+      <div class="theme-switcher">
+        <span class="theme-dot" data-theme="warm" title="暖白"></span>
+        <span class="theme-dot active" data-theme="tech" title="纯白"></span>
+        <span class="theme-dot" data-theme="anime" title="动漫风"></span>
+      </div>
+    </header>
+
+    <div class="settings-panel">
+      <div class="left-panel">
+            <!-- 二维码输入框 -->
+            <div class="section">
+              <div class="form-group">
+                <label for="qr-content">二维码内容</label>
+                <textarea id="qr-content" placeholder="输入文本或URL"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>天猫链接简化</label>
+                <div class="qr-type-selector">
+                  <button id="formatBtn" class="success">点击简化</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>二维码类型</label>
+                <div class="qr-type-selector">
+                  <div class="qr-type-btn active" data-type="canvas">
+                    Canvas
+                  </div>
+                  <div class="qr-type-btn" data-type="svg">SVG</div>
+                  <div class="qr-type-btn" data-type="table">Table</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 高级选项和尺寸设置组合区域 -->
+            <div class="combined-section">
+              <div class="section">
+                <h2>高级选项</h2>
+                <div class="color-inputs">
+                  <div class="form-group">
+                    <label for="qr-color">二维码颜色</label>
+                    <input type="text" id="qr-color" value="#000000" placeholder="颜色代码" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="bg-color">背景颜色</label>
+                    <input type="text" id="bg-color" value="#ffffff" placeholder="颜色代码" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="error-correction">纠错级别</label>
+                  <select id="error-correction">
+                    <option value="L">L (7%)</option>
+                    <option value="M" selected>M (15%)</option>
+                    <option value="Q">Q (25%)</option>
+                    <option value="H">H (30%)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="section">
+                <h2>尺寸设置</h2>
+                <div class="form-group">
+                  <label for="qr-size">尺寸（像素）</label>
+                  <div class="slider-container">
+                    <input type="range" id="qr-size" min="100" max="400" value="200" step="10" />
+                    <span class="slider-value" id="qr-size-value">200</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="qr-margin">边距（像素）</label>
+                  <div class="slider-container">
+                    <input type="range" id="qr-margin" min="0" max="50" value="10" step="1" />
+                    <span class="slider-value" id="qr-margin-value">10</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-panel">
+            <!-- 倒计时 -->
+            <div class="timer-section">
+              <h2>自动清空</h2>
+              <div class="form-group">
+                <label for="clear-timer">设置倒计时（秒）</label>
+                <div class="slider-container">
+                  <input type="range" id="clear-timer" min="5" max="120" value="5" step="5" />
+                  <span class="slider-value" id="clear-timer-value">5</span>
+                </div>
+              </div>
+
+              <div class="auto-timer-info">
+                点击开始计时后一直开启，直到手动停止。
+              </div>
+
+              <div class="timer-controls">
+                <button id="pause-timer" class="success">开始计时</button>
+                <button id="reset-timer" class="secondary">重置计时</button>
+                <button id="clear-now" class="danger">清空内容</button>
+              </div>
+
+              <div>
+                <p>
+                  剩余:
+                  <span id="timer-display" class="timer-display">0</span> 秒
+                </p>
+              </div>
+            </div>
+
+            <!-- 账号测试 -->
+            <div class="section">
+              <h2>账号测试</h2>
+              <div id="testPerson">
+                <input type="text" id="testPersonName" placeholder="请输入姓名" />
+                <select id="testGroup">
+                  <option value="1">申诉</option>
+                  <option value="2">预审</option>
+                  <option value="3">质检</option>
+                  <option value="4">其他</option>
+                </select>
+                <select id="testApp">
+                  <option value="1">淘宝App</option>
+                  <option value="2">天猫App</option>
+                  <option value="3">京东App</option>
+                </select>
+                <button id="bindInfoBtn" class="success">绑定信息</button>
+              </div>
+              <div id="testBtn">
+                <button id="startEndBtn" class="success">开始记录</button>
+                <button id="pauseResumeBtn" class="primary">暂停记录</button>
+                <button id="clearTestDataBtn" class="danger">清空数据</button>
+                <button id="exportTestDataBtn" class="warning">导出表格</button>
+              </div>
+
+              <ul id="testInfo">
+                <li>
+                  <span class="numTxt">已扫数量:</span>
+                  <span id="testNum" class="testNum">0</span>
+                  <span>条</span>
+                </li>
+                <li>
+                  <span class="timeTxt">本轮用时:</span>
+                  <span id="testTimeMin" class="testTime">0</span>
+                  <span>分</span>
+                  <span id="testTimeSec" class="testTime">0</span>
+                  <span>秒</span>
+                </li>
+              </ul>
+              <!-- 表格 -->
+              <div class="table-main-wrapper">
+                <div class="table-info">
+                  <div class="stats">👥 姓名：<span>--</span></div>
+                  <div class="stats">🏷️ 类别：<span>--</span></div>
+                  <div class="stats">📊 账号：<span>--</span> 个</div>
+                  <div class="stats">⏰ 总时长：<span>--</span> 分钟</div>
+                  <div class="stats">📊 总浏览：<span>--</span> 条</div>
+                  <div class="stats">⏱️ 总平均：<span>--</span> 秒</div>
+                  <div class="stats">📱 应用：<span>--</span></div>
+                </div>
+
+                <div class="table-container">
+                  <table class="fixed-table">
+                    <thead>
+                      <tr>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>用时(秒)</th>
+                        <th>账号</th>
+                        <th>浏览数(条)</th>
+                        <th>速度(秒/条)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>--</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td class="speed-fast">--</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-header">
+            <div class="position-selector">
+              <div class="position-btn" data-position="left">左</div>
+              <div class="position-btn active" data-position="center">中</div>
+              <div class="position-btn" data-position="right">右</div>
+            </div>
+          </div>
+
+          <div id="qrcode-container" class="position-center">
+            <div id="qrcode">
+              <p class="loading">等待生成...</p>
+            </div>
+          </div>
+
+          <div class="preview-controls">
+            <button id="download-btn" class="success">下载</button>
+            <button id="refresh-btn" class="secondary">刷新</button>
+          </div>
+
+          <div class="device-warning">
+            提示: 二维码不显示请切换类型（Canvas/SVG/Table）
+          </div>
+        </div>
+
+        <div class="troubleshoot-section">
+          <h3>故障排除</h3>
+          <ul>
+            <li>二维码不显示请切换类型</li>
+            <li>确保输入内容非空</li>
+            <li>URL需包含http://或https://</li>
+            <li>浏览器扩展可能阻止生成</li>
+          </ul>
+        </div>
+
+        <div class="footer">
+          <p>© 2025 二维码生成工具 | 完全兼容所有设备</p>
+        </div>
+  </div>
+
+  <!-- 弹窗容器 -->
+  <div id="toast-container"></div>
+</body>
+<!-- 全局弹窗 -->
+<script>
+  // 弹窗管理器
+  const ToastManager = {
+    container: document.getElementById("toast-container"),
+
+    // 显示弹窗
+    show(options) {
+      const {
+        type = "success", // 'success' 或 'error'
+        title = "提示",
+        message = "操作成功",
+        duration = 3000, // 显示时间，默认3秒
+        closable = true, // 是否可手动关闭
+      } = options;
+
+      // 创建弹窗元素
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+
+      // 设置图标
+      const icon = type === "success" ? "✓" : "✕";
+
+      // 构建弹窗HTML
+      toast.innerHTML = `
+          <div class="toast-icon">${icon}</div>
+          <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+          </div>
+          ${closable ? '<div class="toast-close" onclick="this.closest(\'.toast\').remove()">✕</div>' : ""}
+        `;
+
+      // 添加到容器
+      this.container.appendChild(toast);
+
+      // 使用 setTimeout 确保动画生效
+      setTimeout(() => {
+        toast.classList.add("show");
+      }, 10);
+
+      // 设置定时器自动移除
+      if (duration > 0) {
+        setTimeout(() => {
+          if (toast.parentElement) {
+            toast.classList.remove("show");
+            // 等待动画完成后移除元素
+            setTimeout(() => {
+              if (toast.parentElement) {
+                toast.remove();
+              }
+            }, 400);
+          }
+        }, duration);
+      }
+
+      return toast;
+    },
+
+    // 快捷方法：成功弹窗
+    success(message, title = "成功") {
+      return this.show({
+        type: "success",
+        title,
+        message,
+      });
+    },
+
+    // 快捷方法：失败弹窗
+    error(message, title = "失败") {
+      return this.show({
+        type: "error",
+        title,
+        message,
+      });
+    },
+
+    // 快捷方法：信息提示弹窗
+    info(message, title = "提示") {
+      return this.show({
+        type: "success",
+        title,
+        message,
+      });
+    },
+  };
+
+  // 演示弹窗成功函数
+  function showSuccessToast() {
+    ToastManager.success("数据保存成功！", "操作成功");
+  }
+
+  // 演示弹窗失败函数
+  function showErrorToast() {
+    ToastManager.error("网络连接失败，请稍后重试", "操作失败");
+  }
+
+  // 演示弹窗自定义函数
+  function showCustomToast() {
+    ToastManager.show({
+      type: "success",
+      title: "自定义标题",
+      message: "这是一个自定义内容的弹窗",
+      duration: 4000,
+    });
+  }
+</script>
+<!-- 二维码相关 -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // ... (所有变量声明保持不变) ...
+    const qrContent = document.getElementById("qr-content");
+    const qrSize = document.getElementById("qr-size");
+    const qrMargin = document.getElementById("qr-margin");
+    const qrColor = document.getElementById("qr-color");
+    const bgColor = document.getElementById("bg-color");
+    const clearTimer = document.getElementById("clear-timer");
+    const pauseTimerBtn = document.getElementById("pause-timer");
+    const resetTimerBtn = document.getElementById("reset-timer");
+    const clearNowBtn = document.getElementById("clear-now");
+    const formatBtn = document.getElementById("formatBtn");
+    const timerDisplay = document.getElementById("timer-display");
+    const downloadBtn = document.getElementById("download-btn");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const errorCorrection = document.getElementById("error-correction");
+    const qrcodeDiv = document.getElementById("qrcode");
+    const qrcodeContainer = document.getElementById("qrcode-container");
+    const qrTypeBtns = document.querySelectorAll(".qr-type-btn");
+    const positionBtns = document.querySelectorAll(".position-btn");
+    const sizeValue = document.getElementById("qr-size-value");
+    const marginValue = document.getElementById("qr-margin-value");
+    const timerValue = document.getElementById("clear-timer-value");
+    let countdownInterval = null;
+    let secondsLeft = 0;
+    let currentQRType = "canvas";
+    let currentQRCode = null;
+    let hasContent = false;
+    let currentPosition = "center";
+    let isMonitoring = false; // 是否处于监听状态
+    let isTimerRunning = false; // 计时器是否正在运行
+
+    generateQRCode();
+    updateSliderValues();
+
+    function getContentHash(str) {
+      let hash = 0;
+      if (str.length === 0) return hash;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = (hash << 5) - hash + char;
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function updateSliderValues() {
+      sizeValue.textContent = qrSize.value;
+      marginValue.textContent = qrMargin.value;
+      timerValue.textContent = clearTimer.value;
+    }
+
+    // 输入框监听 - 只在监控模式下生效
+    qrContent.addEventListener("input", function () {
+      generateQRCode();
+      hasContent = !!this.value.trim();
+
+      // 如果处于监控状态且计时器未运行，且有内容，则开始倒计时
+      if (isMonitoring && !isTimerRunning && hasContent) {
+        startTimer();
+      }
+
+    });
+
+    qrSize.addEventListener("input", function () {
+      sizeValue.textContent = this.value;
+      generateQRCode();
+    });
+
+    qrMargin.addEventListener("input", function () {
+      marginValue.textContent = this.value;
+      generateQRCode();
+    });
+
+    clearTimer.addEventListener("input", function () {
+      timerValue.textContent = this.value;
+      // 如果计时器正在运行，用新的时间重启
+      if (isTimerRunning && hasContent) {
+        startTimer();
+      } else {
+        // 如果计时器未运行，只是更新显示值
+        secondsLeft = parseInt(this.value) || 0;
+        updateTimerDisplay();
+      }
+    });
+
+    qrColor.addEventListener("input", generateQRCode);
+    bgColor.addEventListener("input", generateQRCode);
+    errorCorrection.addEventListener("change", generateQRCode);
+
+    qrTypeBtns.forEach((btn) => {
+      btn.addEventListener("click", function () {
+        qrTypeBtns.forEach((b) => b.classList.remove("active"));
+        this.classList.add("active");
+        currentQRType = this.getAttribute("data-type");
+        generateQRCode();
+      });
+    });
+
+    positionBtns.forEach((btn) => {
+      btn.addEventListener("click", function () {
+        positionBtns.forEach((b) => b.classList.remove("active"));
+        this.classList.add("active");
+        currentPosition = this.getAttribute("data-position");
+        updatePosition();
+      });
+    });
+
+    function updatePosition() {
+      qrcodeContainer.classList.remove(
+        "position-left",
+        "position-center",
+        "position-right",
+      );
+      qrcodeContainer.classList.add(`position-${currentPosition}`);
+    }
+
+    refreshBtn.addEventListener("click", function () {
+      generateQRCode();
+    });
+
+    downloadBtn.addEventListener("click", downloadQRCode);
+    formatBtn.addEventListener("click", extractRequiredUrl);
+
+    // ===================================================================
+    // ============== [核心] 持续监听倒计时逻辑 ==========================
+    // ===================================================================
+
+    // 启动倒计时
+    function startTimer() {
+      if (isTimerRunning) return;
+      
+      const seconds = parseInt(clearTimer.value);
+      if (isNaN(seconds) || seconds <= 0) {
+        return;
+      }
+
+      secondsLeft = seconds;
+      isTimerRunning = true;
+      updateTimerDisplay();
+      pauseTimerBtn.textContent = "停止计时";
+
+      countdownInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerDisplay();
+
+        if (secondsLeft <= 0) {
+          // 倒计时结束
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          isTimerRunning = false;
+          
+          // 清空输入框
+          qrContent.value = "";
+          generateQRCode();
+          hasContent = false;
+          
+          // 保持监控状态，按钮仍为"停止计时"，等待下一次输入
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    // 开始/停止按钮点击事件
+    pauseTimerBtn.addEventListener("click", function () {
+      if (!isMonitoring) {
+        // 点击"开始计时" - 进入监控模式
+        isMonitoring = true;
+        this.textContent = "停止计时";
+        
+        // 如果当前有内容且计时器未运行，立即开始倒计时
+        if (hasContent && !isTimerRunning) {
+          startTimer();
+        }
+      } else {
+        // 点击"停止计时" - 退出监控模式
+        isMonitoring = false;
+        this.textContent = "开始计时";
+        
+        // 停止计时器
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          isTimerRunning = false;
+        }
+        
+        // 重置显示
+        secondsLeft = parseInt(clearTimer.value) || 0;
+        updateTimerDisplay();
+      }
+    });
+    
+    // 重置按钮 - 重置倒计时时间
+    resetTimerBtn.addEventListener("click", function () {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        isTimerRunning = false;
+      }
+      
+      secondsLeft = parseInt(clearTimer.value) || 0;
+      updateTimerDisplay();
+      
+      // 如果处于监控状态且有内容，重新开始倒计时
+      if (isMonitoring && hasContent) {
+        startTimer();
+      }
+    });
+
+    // 清空按钮 - 立即清空内容
+    clearNowBtn.addEventListener("click", function () {
+      qrContent.value = "";
+      generateQRCode();
+      hasContent = false;
+      
+      // 如果计时器正在运行，停止它
+      if (isTimerRunning) {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          isTimerRunning = false;
+        }
+        pauseTimerBtn.textContent = "停止计时";
+      }
+      
+      secondsLeft = 0;
+      updateTimerDisplay();
+    });
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = secondsLeft;
+      timerDisplay.classList.toggle("timer-danger", secondsLeft <= 10);
+      timerDisplay.classList.toggle("timer-warn", secondsLeft > 10 && secondsLeft <= 30);
+    }
+
+    // ... (generateQRCode, generateCanvasQR, generateSVGQR, generateTableQR, downloadQRCode, extractRequiredUrl 等函数保持不变) ...
+    function generateQRCode() {
+      const content = qrContent.value.trim();
+      const size = parseInt(qrSize.value);
+      const margin = parseInt(qrMargin.value);
+      const darkColor = qrColor.value;
+      const lightColor = bgColor.value;
+      const correctionLevel = errorCorrection.value;
+
+      if (!content) {
+        qrcodeDiv.innerHTML = '<p class="error">请输入内容</p>';
+        return;
+      }
+
+      qrcodeDiv.innerHTML = '<p class="loading">生成中...</p>';
+
+      try {
+        const typeNumber = 0;
+        const qr = qrcode(typeNumber, correctionLevel);
+        qr.addData(content);
+        qr.make();
+
+        if (currentQRType === "canvas") {
+          generateCanvasQR(qr, size, margin, darkColor, lightColor);
+        } else if (currentQRType === "svg") {
+          generateSVGQR(qr, size, margin, darkColor, lightColor);
+        } else {
+          generateTableQR(qr, size, margin, darkColor, lightColor);
+        }
+      } catch (error) {
+        console.error("生成异常:", error);
+        qrcodeDiv.innerHTML =
+          '<p class="error">生成失败: ' + error.message + "</p>";
+      }
+    }
+
+    function generateCanvasQR(qr, size, margin, darkColor, lightColor) {
+      try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const moduleCount = qr.getModuleCount();
+        const moduleSize = (size - margin * 2) / moduleCount;
+        canvas.width = size;
+        canvas.height = size;
+        ctx.fillStyle = lightColor;
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = darkColor;
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) {
+              ctx.fillRect(
+                margin + col * moduleSize,
+                margin + row * moduleSize,
+                moduleSize,
+                moduleSize,
+              );
+            }
+          }
+        }
+        qrcodeDiv.innerHTML = "";
+        qrcodeDiv.appendChild(canvas);
+        currentQRCode = canvas;
+      } catch (error) {
+        console.error("Canvas失败:", error);
+        currentQRType = "svg";
+        document.querySelector('.qr-type-btn[data-type="svg"]').click();
+      }
+    }
+
+    function generateSVGQR(qr, size, margin, darkColor, lightColor) {
+      try {
+        const moduleCount = qr.getModuleCount();
+        const moduleSize = (size - margin * 2) / moduleCount;
+        let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect width="100%" height="100%" fill="${lightColor}"/>`;
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) {
+              const x = margin + col * moduleSize;
+              const y = margin + row * moduleSize;
+              svg += `<rect x="${x}" y="${y}" width="${moduleSize}" height="${moduleSize}" fill="${darkColor}"/>`;
+            }
+          }
+        }
+        svg += "</svg>";
+        qrcodeDiv.innerHTML = svg;
+        currentQRCode = qrcodeDiv.querySelector("svg");
+      } catch (error) {
+        console.error("SVG失败:", error);
+        currentQRType = "table";
+        document.querySelector('.qr-type-btn[data-type="table"]').click();
+      }
+    }
+
+    function generateTableQR(qr, size, margin, darkColor, lightColor) {
+      try {
+        const moduleCount = qr.getModuleCount();
+        const moduleSize = (size - margin * 2) / moduleCount;
+        let table = `<table border="0" cellspacing="0" cellpadding="0" style="border-collapse: collapse; background: ${lightColor}; margin: ${margin}px;">`;
+        for (let row = 0; row < moduleCount; row++) {
+          table += "<tr>";
+          for (let col = 0; col < moduleCount; col++) {
+            const color = qr.isDark(row, col) ? darkColor : lightColor;
+            table += `<td width="${moduleSize}px" height="${moduleSize}px" style="background: ${color};"></td>`;
+          }
+          table += "</tr>";
+        }
+        table += "</table>";
+        qrcodeDiv.innerHTML = table;
+        currentQRCode = qrcodeDiv;
+      } catch (error) {
+        console.error("Table失败:", error);
+        qrcodeDiv.innerHTML = '<p class="error">所有方法都失败</p>';
+      }
+    }
+
+    function downloadQRCode() {
+      if (!currentQRCode) {
+        return;
+      }
+      try {
+        if (currentQRType === "canvas") {
+          const link = document.createElement("a");
+          link.download = "qrcode.png";
+          link.href = currentQRCode.toDataURL("image/png");
+          link.click();
+        } else if (currentQRType === "svg") {
+          const svgData = new XMLSerializer().serializeToString(
+            currentQRCode,
+          );
+          const blob = new Blob([svgData], { type: "image/svg+xml" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = "qrcode.svg";
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 100);
+        } else if (currentQRType === "table") {
+          // Table 模式：将表格转为 canvas 再下载
+          const table = currentQRCode.querySelector("table");
+          if (table) {
+            if (typeof html2canvas === "function") {
+              html2canvas(table).then((canvas) => {
+                const link = document.createElement("a");
+                link.download = "qrcode.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+              });
+            } else {
+              ToastManager.error("页面资源加载中，请稍后重试", "下载失败");
+            }
+          }
+        } else {
+          if (typeof html2canvas === "function") {
+            html2canvas(currentQRCode).then((canvas) => {
+              const link = document.createElement("a");
+              link.download = "qrcode.png";
+              link.href = canvas.toDataURL("image/png");
+              link.click();
+            });
+          } else {
+            ToastManager.error("页面资源加载中，请稍后重试", "下载失败");
+          }
+        }
+      } catch (error) {
+        console.error("下载失败:", error);
+      }
+    }
+
+    function extractRequiredUrl() {
+      try {
+        const url = new URL(qrContent.value);
+        const params = new URLSearchParams(url.search);
+        const requiredParams = new URLSearchParams();
+        if (params.get("id")) requiredParams.append("id", params.get("id"));
+        if (params.get("skuId"))
+          requiredParams.append("skuId", params.get("skuId"));
+        const newUrl = `${url.origin}${url.pathname}?${requiredParams.toString()}`;
+        qrContent.value = newUrl;
+        generateQRCode();
+      } catch (e) { }
+    }
+
+    const script = document.createElement("script");
+    script.src =
+      "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+    document.head.appendChild(script);
+  });
+
+</script>
+
+<!-- 账号测试专用脚本 -->
+<script>
+(function() {
+  function initAccountTest() {
+    // DOM元素
+    const bindInfoBtn = document.getElementById('bindInfoBtn');
+    const startEndBtn = document.getElementById('startEndBtn');
+    const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+    const clearTestDataBtn = document.getElementById('clearTestDataBtn');
+    const exportTestDataBtn = document.getElementById('exportTestDataBtn');
+    const testPersonName = document.getElementById('testPersonName');
+    const testGroup = document.getElementById('testGroup');
+    const testNumSpan = document.getElementById('testNum');
+    const testTimeMinSpan = document.getElementById('testTimeMin');
+    const testTimeSecSpan = document.getElementById('testTimeSec');
+    const qrContent = document.getElementById('qr-content');
+    const testApp = document.getElementById('testApp'); // 新增
+
+    // 状态变量
+    let currentUser = null;              // 当前用户数据
+    let isRecording = false;              // 是否正在记录中
+    let isPaused = false;                 // 是否暂停
+    let scanCount = 0;                    // 已扫数量
+    let lastContentHash = "";              // 上次扫码内容hash
+    let testTimerInterval = null;          // 计时器
+    let currentTestStartTime = null;       // 当前轮次开始时间
+    let currentTestPauseTime = null;       // 当前轮次暂停时间
+    let testPausedDuration = 0;            // 暂停累计时间
+
+    const USER_DATA_KEY = "currentUser";   // 唯一的数据存储key
+
+    // 使用映射对象处理所有选项
+    const typeMap = {
+      '1': '申诉',
+      '2': '预审',
+      '3': '质检',
+      '4': '其他'
+    };
+
+    // 工具函数：获取内容hash
+    function getContentHash(str) {
+      let hash = 0;
+      if (str.length === 0) return hash;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = (hash << 5) - hash + char;
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    // 加载初始数据并自动填充表单
+    loadInitialData();
+
+    // 绑定信息
+    if (bindInfoBtn) {
+      bindInfoBtn.addEventListener('click', function() {
+        const name = testPersonName.value.trim();
+        const type = testGroup.value;
+        const typeText = typeMap[type] || '未知'; // 如果type不在映射中，显示'未知'
+        const appValue = testApp.value; // 新增：获取App值
+        const appText = appValue === '1' ? '淘宝App' : (appValue === '3' ? '京东App' : '天猫App'); // 新增：获取App文本
+
+        if (!name) {
+          ToastManager?.error('请输入姓名', '绑定失败');
+          return;
+        }
+
+      // 检查是否已有绑定信息，并对比是否有变化
+        if (currentUser && currentUser.name) {
+          // 对比各项信息是否有变化
+          const hasNameChanged = currentUser.name !== name;
+          const hasTypeChanged = currentUser.type !== typeText;
+          const hasAppChanged = currentUser.app !== appText;
+
+          // 如果没有任何变化，直接返回不执行重置
+          if (!hasNameChanged && !hasTypeChanged && !hasAppChanged) {
+            ToastManager?.info('信息未发生变化，无需重新绑定', '提示');
+            return;
+          }
+
+          // 如果有变化，弹出确认框
+          const changeInfo = [];
+          if (hasNameChanged) changeInfo.push(`姓名：${currentUser.name} → ${name}`);
+          if (hasTypeChanged) changeInfo.push(`类别：${currentUser.type} → ${typeText}`);
+          if (hasAppChanged) changeInfo.push(`应用：${currentUser.app} → ${appText}`);
+          
+          const confirmMsg = `检测到信息发生变化：\n${changeInfo.join('\n')}\n\n重新绑定将清空当前数据，是否继续？`;
+          
+          if (!confirm(confirmMsg)) {
+            return; // 用户取消，不执行后续逻辑
+          }
+        }
+
+        currentUser = {
+          name: name,
+          type: typeText,
+          app: appText, // 新增：存储App类型
+          totalTime: 0,        // 总时长（秒）
+          totalViews: 0,        // 总浏览数
+          totalAvg: 0,          // 总平均（秒/条）
+          record: []
+        };
+
+        localStorage.setItem(USER_DATA_KEY, JSON.stringify(currentUser));
+        updateDisplay();
+        resetButtons();
+        
+        // 清空表格并显示空行
+        clearTable();
+
+        // 修改提示信息，包含App类型
+        ToastManager?.success(`姓名:${name} 组别:${typeText} 应用:${appText}`, '绑定成功');
+      });
+    }
+
+    // 开始/结束记录
+    if (startEndBtn) {
+      startEndBtn.addEventListener('click', function() {
+        if (!currentUser) {
+          ToastManager?.error('请先绑定信息', '无法开始');
+          return;
+        }
+
+        if (!isRecording) {
+          startRecording();
+        } else {
+          endRecording();
+        }
+      });
+    }
+
+    // 暂停/继续记录
+    if (pauseResumeBtn) {
+      pauseResumeBtn.addEventListener('click', function() {
+        if (!currentUser) {
+          ToastManager?.error('请先绑定信息', '无法开始');
+          return;
+        }
+
+        if (!isRecording) {
+          ToastManager?.error('当前未开始记录', '无法暂停');
+          return;
+        }
+
+        if (isPaused) {
+          resumeRecording();
+        } else {
+          pauseRecording();
+        }
+      });
+    }
+
+    // 清空数据
+    if (clearTestDataBtn) {
+      clearTestDataBtn.addEventListener('click', function() {
+        if (confirm('确定清空所有记录？')) {
+          localStorage.removeItem(USER_DATA_KEY);
+          currentUser = null;
+          resetState();
+          clearTable();
+          updateDisplay();
+          resetButtons();
+          // 清空输入框
+          if (testPersonName) testPersonName.value = '';
+          if (testGroup) testGroup.value = '1';
+          ToastManager?.success('所有数据已清空', '清空成功');
+        }
+      });
+    }
+
+    // 导出表格
+    if (exportTestDataBtn) {
+      exportTestDataBtn.addEventListener('click', exportToExcel);
+    }
+
+    // 监听扫码
+    if (qrContent) {
+      qrContent.addEventListener('input', function() {
+        if (isRecording && !isPaused) {
+          const currentValue = this.value.trim().toLowerCase(); // 转小写便于比较
+          if (currentValue) {
+            // 检查是否包含 taobao、tmall 或 jd.com
+            const isValidDomain = currentValue.includes('taobao') || currentValue.includes('tmall') || currentValue.includes('jd.com');
+            if (isValidDomain) {
+              const currentHash = getContentHash(currentValue);
+              if (currentHash !== lastContentHash) {
+                scanCount++;
+                lastContentHash = currentHash;
+                if (testNumSpan) testNumSpan.textContent = scanCount;
+              }
+            }
+            // 如果是其他域名，不做任何处理（不记录）
+          }
+        }
+      });
+    }
+
+    // 开始记录
+    function startRecording() {
+      isRecording = true;
+      isPaused = false;
+      scanCount = 0;
+      currentTestStartTime = Date.now();
+      testPausedDuration = 0;
+      // 只记录有效的taobao/tmall/jd.com链接的hash
+      const currentValue = qrContent ? qrContent.value.trim().toLowerCase() : "";
+      if (currentValue.includes('taobao') || currentValue.includes('tmall') || currentValue.includes('jd.com')) {
+        lastContentHash = getContentHash(currentValue);
+      } else {
+        lastContentHash = "";
+      }
+
+      // 更新按钮
+      startEndBtn.textContent = '结束记录';
+      startEndBtn.className = 'btn danger';
+      pauseResumeBtn.textContent = '暂停记录';
+      pauseResumeBtn.className = 'btn primary';
+
+      // 重置显示
+      if (testNumSpan) testNumSpan.textContent = '0';
+      if (testTimeMinSpan) testTimeMinSpan.textContent = '0';
+      if (testTimeSecSpan) testTimeSecSpan.textContent = '0';
+
+      // 启动计时器
+      if (testTimerInterval) clearInterval(testTimerInterval);
+      testTimerInterval = setInterval(updateTimer, 1000);
+
+      ToastManager?.success('开始记录数据', '记录已开始');
+    }
+
+    // 暂停记录
+    function pauseRecording() {
+      isPaused = true;
+      currentTestPauseTime = Date.now();
+
+      pauseResumeBtn.textContent = '继续记录';
+      pauseResumeBtn.className = 'btn success';
+
+      if (testTimerInterval) {
+        clearInterval(testTimerInterval);
+        testTimerInterval = null;
+      }
+
+      ToastManager?.info('记录已暂停', '暂停');
+    }
+
+    // 继续记录
+    function resumeRecording() {
+      isPaused = false;
+      const pauseDuration = Date.now() - currentTestPauseTime;
+      testPausedDuration += pauseDuration;
+
+      pauseResumeBtn.textContent = '暂停记录';
+      pauseResumeBtn.className = 'btn primary'; 
+
+      testTimerInterval = setInterval(updateTimer, 1000);
+
+      ToastManager?.success('继续记录', '恢复记录');
+    }
+
+    // 结束记录
+    function endRecording() {
+      const endTime = Date.now();
+      const actualDuration = endTime - currentTestStartTime - testPausedDuration;
+      const spendSeconds = Math.round(Math.max(actualDuration, 0) / 1000);
+      const avgSpeed = scanCount > 0 ? (spendSeconds / scanCount).toFixed(1) : '0';
+
+      const record = {
+        startTime: currentTestStartTime,
+        endTime: endTime,
+        spendTime: spendSeconds.toString(),
+        account: '1',
+        glanceNum: scanCount.toString(),
+        AvgTime: avgSpeed
+      };
+
+      // 更新数据
+      currentUser.record.push(record);
+
+      // 重新计算总计
+      let totalTime = 0, totalViews = 0;
+      currentUser.record.forEach(r => {
+        totalTime += parseInt(r.spendTime) || 0;
+        totalViews += parseInt(r.glanceNum) || 0;
+      });
+
+      currentUser.totalTime = totalTime;
+      currentUser.totalViews = totalViews;
+      currentUser.totalAvg = totalViews > 0 ? (totalTime / totalViews).toFixed(1) : '0';
+
+      localStorage.setItem(USER_DATA_KEY, JSON.stringify(currentUser));
+
+      // 更新UI
+      addRecordToTable(record);
+      updateDisplay();
+
+      // 重置状态
+      resetState();
+      resetButtons();
+
+      ToastManager?.success('记录已保存', '结束记录');
+    }
+
+    // 更新计时器
+    function updateTimer() {
+      if (!isRecording || isPaused) return;
+      const now = Date.now();
+      const elapsedSeconds = Math.floor((now - currentTestStartTime - testPausedDuration) / 1000);
+      const minutes = Math.floor(elapsedSeconds / 60);
+      const seconds = elapsedSeconds % 60;
+      if (testTimeMinSpan) testTimeMinSpan.textContent = minutes;
+      if (testTimeSecSpan) testTimeSecSpan.textContent = seconds;
+    }
+
+    // 添加记录到表格
+    function addRecordToTable(record) {
+      const tbody = document.querySelector('.fixed-table tbody');
+      if (!tbody) return;
+
+      // 检查是否只有一行且全是 --
+      const rows = tbody.querySelectorAll('tr');
+      if (rows.length === 1) {
+        const firstRowCells = rows[0].querySelectorAll('td');
+        let isEmptyRow = true;
+        firstRowCells.forEach(cell => {
+          if (cell.textContent !== '--') {
+            isEmptyRow = false;
+          }
+        });
+        // 如果是空行，则删除
+        if (isEmptyRow) {
+          rows[0].remove();
+        }
+      }
+
+      const startTimeStr = new Date(record.startTime).toLocaleTimeString();
+      const endTimeStr = new Date(record.endTime).toLocaleTimeString();
+
+      let speedClass = 'speed-medium';
+      const avg = parseFloat(record.AvgTime);
+      if (avg < 20) speedClass = 'speed-fast';
+      else if (avg > 30) speedClass = 'speed-slow';
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${startTimeStr}</td>
+        <td>${endTimeStr}</td>
+        <td>${record.spendTime}</td>
+        <td>${record.account}</td>
+        <td>${record.glanceNum}</td>
+        <td class="${speedClass}">${record.AvgTime}</td>
+      `;
+      tbody.appendChild(row);
+    }
+
+    // 更新显示
+    function updateDisplay() {
+      const stats = document.querySelectorAll('.stats');
+      
+      if (!currentUser) {
+        if (stats.length >= 7) {
+          stats[0].innerHTML = '👥 姓名：<span>--</span>';
+          stats[1].innerHTML = '🏷️ 类别：<span>--</span>';
+          stats[2].innerHTML = '📊 账号：<span>--</span> 个';
+          stats[3].innerHTML = '⏰ 总时长：<span>--</span> 分钟';
+          stats[4].innerHTML = '📊 总浏览：<span>--</span> 条';
+          stats[5].innerHTML = '⏱️ 总平均：<span>--</span> 秒';
+          stats[6].innerHTML = '📱 应用：<span>--</span>';
+        }
+        return;
+      }
+
+      if (stats.length >= 7) {
+        stats[0].innerHTML = '👥 姓名：<span>' + currentUser.name + '</span>';
+        stats[1].innerHTML = '🏷️ 类别：<span>' + currentUser.type + '</span>';
+        stats[2].innerHTML = '📊 账号：<span>' + currentUser.record.length + '</span> 个';
+        stats[3].innerHTML = '⏰ 总时长：<span>' + Math.floor(currentUser.totalTime / 60) + '</span> 分钟';
+        stats[4].innerHTML = '📊 总浏览：<span>' + currentUser.totalViews + '</span> 条';
+        stats[5].innerHTML = '⏱️ 总平均：<span>' + currentUser.totalAvg + '</span> 秒';
+        // 新增：更新App显示 (stats[6] 是新添加的元素)
+        stats[6].innerHTML = '📱 应用：<span>' + currentUser.app + '</span>';
+      }
+    }
+
+    // 清空表格 - 显示 --
+    function clearTable() {
+      const tbody = document.querySelector('.fixed-table tbody');
+      if (tbody) {
+        // 清空原有内容
+        tbody.innerHTML = '';
+        
+        // 添加一行显示 --
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `
+          <td>--</td>
+          <td>--</td>
+          <td>--</td>
+          <td>--</td>
+          <td>--</td>
+          <td class="speed-fast">--</td>
+        `;
+        tbody.appendChild(emptyRow);
+      }
+    }
+
+    // 重置状态
+    function resetState() {
+      isRecording = false;
+      isPaused = false;
+      scanCount = 0;
+      if (testTimerInterval) {
+        clearInterval(testTimerInterval);
+        testTimerInterval = null;
+      }
+    }
+
+    // 重置按钮
+    function resetButtons() {
+      if (startEndBtn) {
+        startEndBtn.textContent = '开始记录';
+        startEndBtn.className = 'btn success';
+      }
+      if (pauseResumeBtn) {
+        pauseResumeBtn.textContent = '暂停记录';
+        pauseResumeBtn.className = 'btn primary';
+      }
+    }
+
+    // 加载初始数据并自动填充表单
+    function loadInitialData() {
+      try {
+        // 先清空表格并显示空行
+        clearTable();
+        
+        const saved = localStorage.getItem(USER_DATA_KEY);
+        if (saved) {
+          currentUser = JSON.parse(saved);
+          
+          // 兼容旧数据：如果没有totalViews字段，则从record重新计算
+          if (currentUser.totalViews === undefined) {
+            let totalViews = 0;
+            currentUser.record.forEach(r => {
+              totalViews += parseInt(r.glanceNum) || 0;
+            });
+            currentUser.totalViews = totalViews;
+            
+            // 重新计算总平均
+            if (currentUser.totalViews > 0) {
+              currentUser.totalAvg = (currentUser.totalTime / currentUser.totalViews).toFixed(1);
+            }
+            
+            // 更新存储的数据
+            localStorage.setItem(USER_DATA_KEY, JSON.stringify(currentUser));
+          }
+          
+          // 自动填充姓名和组别
+          if (testPersonName && currentUser.name) {
+            testPersonName.value = currentUser.name;
+          }
+          if (testGroup) {
+          // 创建反向映射，根据文本设置value
+            const reverseTypeMap = {
+              '申诉': '1',
+              '预审': '2',
+              '质检': '3',
+              '其他': '4'
+            };
+            // 如果currentUser.type存在且映射中有对应值，则设置；否则默认'1'（申诉）
+            testGroup.value = reverseTypeMap[currentUser.type] || '4';
+          }
+
+          // 新增：恢复App选择
+          if (testApp && currentUser.app) {
+            testApp.value = currentUser.app === '淘宝App' ? '1' : (currentUser.app === '京东App' ? '3' : '2');
+          }
+          
+          // 加载表格数据
+          const tbody = document.querySelector('.fixed-table tbody');
+          if (tbody) {
+            tbody.innerHTML = '';
+            if (currentUser.record && currentUser.record.length > 0) {
+              currentUser.record.forEach(record => addRecordToTable(record));
+            } else {
+              // 如果没有记录，显示空行
+              clearTable();
+            }
+          }
+          
+          // 更新显示
+          updateDisplay();
+          
+          // 显示提示信息
+          ToastManager?.success(`已自动加载 ${currentUser.name} 的信息`, '欢迎回来');
+        }
+      } catch (e) {
+        console.error('加载数据失败:', e);
+      }
+    }
+
+    // 导出Excel
+    function exportToExcel() {
+      if (!currentUser || !currentUser.record.length) {
+        ToastManager?.error('没有可导出的数据', '导出失败');
+        return;
+      }
+
+      const escapeCSV = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+      let csv = "\uFEFF姓名,组别,应用,开始时间,结束时间,用时(秒),账号,浏览数(条),速度(秒/条)\n";
+      currentUser.record.forEach(r => {
+        // 在每行数据中增加 currentUser.app
+    csv += `${escapeCSV(currentUser.name)},${escapeCSV(currentUser.type)},${escapeCSV(currentUser.app)},${escapeCSV(new Date(r.startTime).toLocaleString())},${escapeCSV(new Date(r.endTime).toLocaleString())},${r.spendTime},${r.account},${r.glanceNum},${r.AvgTime}\n`;
+      });
+     csv += `总计,,,,,${currentUser.totalTime},${currentUser.record.length},${currentUser.totalViews},${currentUser.totalAvg}\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `账号测试记录_${currentUser.name}_${new Date().toLocaleDateString()}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+
+      ToastManager?.success('导出成功', '完成');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAccountTest);
+  } else {
+    initAccountTest();
+  }
+})();
+</script>
+
+<script>
+  /* ================================================================
+     THEME SWITCHING
+     ================================================================ */
+  (function() {
+    const STORAGE_KEY = "app-theme";
+    const dots = document.querySelectorAll(".theme-dot");
+
+    function applyTheme(name) {
+      document.body.setAttribute("data-theme", name || "tech");
+      dots.forEach(d => d.classList.toggle("active", d.dataset.theme === name));
+    }
+
+    // 读取保存的主题，默认纯白
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const validThemes = ["warm", "tech", "anime"];
+    const theme = validThemes.includes(saved) ? saved : "tech";
+    applyTheme(theme);
+
+    dots.forEach(dot => {
+      dot.addEventListener("click", () => {
+        const name = dot.dataset.theme;
+        applyTheme(name);
+        localStorage.setItem(STORAGE_KEY, name);
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
