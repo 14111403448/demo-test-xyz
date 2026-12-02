@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小工具</title>
+  <title>链接转二维码 · 账号测试工具</title>
   <!-- <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script> -->
   <script>
     /**
@@ -1600,34 +1600,6 @@
       --text-muted:     oklch(50% 0.004 350);
     }
 
-    /* 动漫风 – 背景装饰人物 */
-    body[data-theme="anime"]::before {
-      content: "🌸\A　　★\A　　🌸\A　★\A🌸";
-      white-space: pre;
-      position: fixed;
-      top: 60px;
-      right: 30px;
-      font-size: 48px;
-      line-height: 1.2;
-      opacity: 0.12;
-      pointer-events: none;
-      z-index: 0;
-      color: oklch(62% 0.12 350);
-    }
-    body[data-theme="anime"]::after {
-      content: "(◕‿◕✿)";
-      position: fixed;
-      bottom: 60px;
-      left: 40px;
-      font-size: 80px;
-      opacity: 0.08;
-      pointer-events: none;
-      z-index: 0;
-      color: oklch(55% 0.14 340);
-    }
-    [data-theme="anime"] .container {
-      border-color: oklch(62% 0.12 350 / 0.15);
-    }
 
     html {
       font-size: 15px;
@@ -2504,340 +2476,958 @@
     }
 
     /* ================================================================
+       2026 WORKBENCH UI — confirmed visual direction
+       ================================================================ */
+    :root,
+    body[data-theme="warm"] {
+      --bg-root: #f7f4ef;
+      --bg-surface: #ffffff;
+      --bg-elevated: #faf8f4;
+      --bg-hover: #f1ede6;
+      --bg-input: #ffffff;
+      --border-subtle: #e9e4dc;
+      --border-mid: #ddd7cd;
+      --border-active: #2563eb;
+      --accent: #2563eb;
+      --accent-dim: rgba(37, 99, 235, .10);
+      --accent-strong: #1d4ed8;
+      --success: #16865c;
+      --success-bg: #ecf8f2;
+      --warning: #a16207;
+      --warning-bg: #fff8e8;
+      --danger: #d14343;
+      --danger-bg: #fff5f5;
+      --info-bg: #eff6ff;
+      --text-primary: #172033;
+      --text-secondary: #526075;
+      --text-muted: #7a8699;
+      --radius-sm: 8px;
+      --radius-md: 11px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(28, 42, 66, .04);
+      --shadow-md: 0 8px 28px rgba(28, 42, 66, .055), 0 1px 3px rgba(28, 42, 66, .035);
+      --shadow-lg: 0 14px 38px rgba(28, 42, 66, .10);
+      --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+      --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+      --duration-fast: 160ms;
+      --duration-mid: 320ms;
+      --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    }
+    body[data-theme="tech"] {
+      --bg-root: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border-subtle: #e3e8f0;
+      --border-mid: #d4dce8;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --accent-dim: rgba(37, 99, 235, .10);
+      --info-bg: #eff6ff;
+      --text-primary: #172033;
+      --text-secondary: #526075;
+      --text-muted: #7a8699;
+    }
+    body[data-theme="anime"] {
+      --bg-root: #fbf5f8;
+      --bg-surface: #ffffff;
+      --bg-elevated: #fdf9fb;
+      --bg-hover: #f7eaf0;
+      --bg-input: #ffffff;
+      --border-subtle: #efdee6;
+      --border-mid: #e4cbd8;
+      --border-active: #b85b7c;
+      --accent: #b85b7c;
+      --accent-strong: #964661;
+      --accent-dim: rgba(184, 91, 124, .11);
+      --info-bg: #fdf0f5;
+      --text-primary: #35242d;
+      --text-secondary: #6c5360;
+      --text-muted: #927785;
+    }
+    body[data-theme="anime"]::before,
+    body[data-theme="anime"]::after { content: none !important; }
+
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      padding: 30px 28px 24px;
+      overflow-x: hidden;
+      color: var(--text-primary);
+      background: var(--bg-root);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      transition: background-color var(--duration-mid) ease, color var(--duration-mid) ease;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button { border: 0; }
+    button:disabled { cursor: not-allowed; opacity: .48; box-shadow: none !important; transform: none !important; }
+    .svg-sprite { position: absolute; overflow: hidden; pointer-events: none; }
+    .icon {
+      width: 18px; height: 18px; flex: 0 0 auto;
+      fill: none; stroke: currentColor; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon-sm { width: 16px; height: 16px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .container.app-shell {
+      width: 100%; max-width: 1320px; margin: 0 auto; padding: 0;
+      background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    }
+
+    /* Top toolbar */
+    .topbar {
+      min-height: 68px; padding: 0; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      text-align: left; border: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
+      display: grid; place-items: center; color: var(--accent);
+      background: var(--info-bg); border: 1px solid var(--border-subtle);
+    }
+    .brand-mark .icon { width: 25px; height: 25px; stroke-width: 1.7; }
+    .brand h1 { margin: 0; color: var(--text-primary); font-size: 23px; line-height: 1.3; letter-spacing: -.4px; }
+    .brand p { margin-top: 3px; color: var(--text-muted); font-size: 13px; }
+    .theme-control { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+    .theme-label { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+    .segmented {
+      display: inline-flex; gap: 3px; margin: 0; padding: 4px;
+      background: var(--bg-hover); border-radius: 10px;
+    }
+    .theme-switcher .theme-dot.segment {
+      width: auto; min-width: 58px; height: 34px; min-height: 34px; padding: 6px 13px;
+      border: 0; border-radius: 7px; color: var(--text-secondary); background: transparent;
+      box-shadow: none; font-size: 13px; font-weight: 500; transform: none;
+    }
+    .theme-switcher .theme-dot.segment:hover { color: var(--text-primary); background: var(--bg-surface); transform: none; }
+    .theme-switcher .theme-dot.segment.active {
+      color: var(--accent); background: var(--bg-surface); border: 0;
+      box-shadow: 0 1px 4px rgba(23, 32, 51, .10); transform: none;
+    }
+
+    /* Shared cards */
+    .settings-panel.workspace { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(370px, .85fr); gap: 22px; align-items: start; }
+    .card {
+      min-width: 0; overflow: hidden; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    }
+    .card-header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      padding: 22px 24px 18px; text-align: left;
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 9px; margin: 0; padding: 0; border: 0;
+      color: var(--text-primary); font-size: 17px; font-weight: 650; line-height: 1.5;
+      letter-spacing: -.1px; text-transform: none;
+    }
+    .card-title .icon { width: 20px; height: 20px; color: var(--accent); }
+    .card-subtitle { margin-top: 4px; color: var(--text-muted); font-size: 12px; }
+    .card-body { padding: 0 24px 24px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+      border-radius: 999px; padding: 5px 10px; color: var(--success);
+      background: var(--success-bg); font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .badge .icon { width: 14px; height: 14px; }
+    .format-badge { color: var(--accent); background: var(--info-bg); }
+
+    /* Form structure */
+    .form-section + .form-section { margin-top: 19px; padding-top: 19px; border-top: 1px solid var(--border-subtle); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .section-heading h3, .timer-title {
+      display: flex; align-items: center; gap: 7px; margin: 0;
+      color: var(--text-primary); font-size: 14px; font-weight: 600;
+    }
+    .section-heading h3 .icon, .timer-title .icon { width: 16px; height: 16px; color: var(--accent); }
+    .hint { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { min-width: 0; }
+    .field-label, label.field-label {
+      display: block; margin: 0 0 7px; color: var(--text-secondary);
+      font-size: 13px; font-weight: 600; letter-spacing: 0;
+    }
+    textarea, .input, input[type="text"].input, select.input {
+      width: 100%; min-height: 42px; padding: 9px 12px;
+      color: var(--text-primary); background: var(--bg-input);
+      border: 1px solid var(--border-mid); border-radius: 9px; outline: none;
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.5;
+      transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
+    }
+    textarea {
+      min-height: 96px; resize: vertical; color: var(--text-secondary);
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.65;
+    }
+    textarea::placeholder, input::placeholder { color: var(--text-muted); opacity: .8; }
+    textarea:focus, .input:focus, input[type="text"].input:focus, select.input:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    select.input {
+      appearance: none; cursor: pointer; padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%237a8699' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+    }
+    .color-text { font-family: var(--font-mono); text-transform: uppercase; }
+    .input-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+
+    /* Buttons and segmented controls */
+    .btn, button.btn {
+      position: relative; min-height: 40px; padding: 8px 14px; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      color: var(--text-secondary); background: var(--bg-surface);
+      border: 1px solid var(--border-mid); border-radius: 8px;
+      font-size: 13px; font-weight: 550; line-height: 1.3; white-space: nowrap;
+      box-shadow: none; cursor: pointer;
+      transition: transform 240ms var(--ease-spring), box-shadow var(--duration-fast) ease,
+        background-color var(--duration-fast) ease, border-color var(--duration-fast) ease,
+        color var(--duration-fast) ease, filter var(--duration-fast) ease;
+    }
+    .btn .icon { width: 16px; height: 16px; }
+    .btn.primary, button.btn.primary, .btn.success, button.btn.success {
+      color: #fff; background: var(--accent); border-color: var(--accent);
+      box-shadow: 0 3px 8px var(--accent-dim); filter: none;
+    }
+    .btn.primary:hover, button.btn.primary:hover, .btn.success:hover, button.btn.success:hover {
+      color: #fff; background: var(--accent-strong); border-color: var(--accent-strong); filter: none;
+    }
+    .btn.secondary, button.btn.secondary, .btn.warning, button.btn.warning {
+      color: var(--text-secondary); background: var(--bg-surface); border-color: var(--border-mid); filter: none;
+    }
+    .btn-soft, button.btn-soft { color: var(--accent); background: var(--info-bg); border-color: var(--border-subtle); }
+    .btn.danger, button.btn.danger { color: var(--danger); background: var(--bg-surface); border-color: #efcfcf; filter: none; }
+    .btn.danger:hover, button.btn.danger:hover { color: #fff; background: var(--danger); border-color: var(--danger); filter: none; }
+    .btn.warning:hover, button.btn.warning:hover { color: var(--accent); background: var(--info-bg); border-color: var(--accent); filter: none; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px;
+    }
+    .qr-type-selector.format-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 10px;
+    }
+    .qr-type-btn.format-tab, button.qr-type-btn.format-tab {
+      min-width: 0; min-height: 34px; padding: 6px 10px;
+      color: var(--text-muted); background: transparent; border: 0; border-radius: 7px;
+      font-size: 12px; font-weight: 500; box-shadow: none;
+    }
+    .qr-type-btn.format-tab.active, button.qr-type-btn.format-tab.active {
+      color: var(--accent); background: var(--bg-surface); border: 0;
+      box-shadow: 0 1px 3px rgba(23, 32, 51, .09); font-weight: 600;
+    }
+
+    /* Sliders */
+    .slider-container { display: flex; align-items: center; gap: 11px; min-height: 42px; }
+    input[type="range"] {
+      --range-progress: 40%;
+      flex: 1; min-width: 0; height: 5px; margin: 0; padding: 0;
+      appearance: none; border: 0; border-radius: 999px; outline: none;
+      background: linear-gradient(to right, var(--accent) 0 var(--range-progress), var(--border-subtle) var(--range-progress) 100%);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 16px; height: 16px; appearance: none; border: 4px solid var(--accent);
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 4px var(--accent-dim);
+      transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) ease;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 10px; height: 10px; border: 4px solid var(--accent); border-radius: 50%; background: #fff;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 5px var(--accent-dim); }
+    .slider-value {
+      min-width: 62px; min-height: 31px; padding: 4px 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      color: var(--text-secondary); background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); border-radius: 7px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-value small { color: var(--text-muted); font-family: var(--font-sans); font-size: 10px; }
+
+    /* Timer */
+    .timer-box { padding: 15px 16px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 11px; }
+    .timer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .timer-title { font-size: 13px; }
+    .timer-desc { margin-top: 3px; color: var(--text-muted); font-size: 12px; }
+    .timer-status {
+      display: inline-flex; align-items: center; flex: 0 0 auto; padding: 5px 9px;
+      color: var(--text-secondary); background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: 7px; font-size: 12px; white-space: nowrap;
+    }
+    .timer-display {
+      min-width: 0; margin: 0 3px; padding: 0; display: inline; color: var(--accent);
+      background: transparent; border: 0; border-radius: 0; font-size: 13px;
+    }
+    .timer-display.timer-danger { color: var(--danger); }
+    .timer-display.timer-warn { color: var(--warning); }
+    .timer-controls { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-top: 13px; }
+    .timer-slider { min-height: 30px; }
+    .timer-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .timer-buttons .btn { min-height: 36px; padding: 7px 11px; font-size: 12px; }
+
+    /* QR preview */
+    .card.preview-section {
+      position: sticky; top: 20px; align-self: start; padding: 0;
+      display: flex; flex-direction: column; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    }
+    .preview-card .card-body { display: flex; flex: 1; flex-direction: column; }
+    .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .preview-toolbar .field-label { margin: 0; }
+    .position-selector.align-tabs {
+      display: flex; gap: 2px; padding: 3px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); border-radius: 8px;
+    }
+    .position-btn.align-tab, button.position-btn.align-tab {
+      width: 38px; min-width: 38px; height: 30px; min-height: 30px; padding: 0;
+      display: grid; place-items: center; color: var(--text-muted);
+      background: transparent; border: 0; border-radius: 6px; box-shadow: none;
+    }
+    .position-btn.align-tab.active, button.position-btn.align-tab.active {
+      color: var(--accent); background: var(--bg-surface); border: 0;
+      box-shadow: 0 1px 3px rgba(23, 32, 51, .08);
+    }
+    .position-btn .icon { width: 16px; height: 16px; }
+    #qrcode-container {
+      width: 100%; min-height: 340px; margin: 0; padding: 20px;
+      display: flex; align-items: center; overflow: hidden;
+      background: var(--bg-elevated); border: 1px dashed var(--border-mid); border-radius: 13px;
+      transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+    }
+    #qrcode {
+      max-width: 100%; padding: 13px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: #fff; border: 1px solid #e6eaf0; border-radius: 10px;
+      box-shadow: 0 5px 18px rgba(23, 32, 51, .08);
+      animation: qr-arrive 360ms var(--ease-out-expo);
+    }
+    #qrcode:has(.qr-empty), #qrcode:has(.loading), #qrcode:has(.error) {
+      width: 100%; padding: 24px 12px; background: transparent; border: 0; box-shadow: none;
+    }
+    #qrcode canvas, #qrcode > svg {
+      display: block; width: min(100%, 280px); max-width: 100%; height: auto; aspect-ratio: 1;
+    }
+    #qrcode > table {
+      display: table; table-layout: fixed; width: min(100%, 280px) !important; max-width: 100%;
+      height: auto !important; aspect-ratio: 1; margin: 0 !important; border-collapse: collapse !important;
+    }
+    #qrcode > table td { padding: 0 !important; }
+    .qr-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--text-muted); text-align: center; }
+    .qr-empty .icon { width: 42px; height: 42px; margin-bottom: 5px; color: var(--border-mid); stroke-width: 1.3; }
+    .qr-empty strong { color: var(--text-secondary); font-size: 14px; font-weight: 600; }
+    .qr-empty span { font-size: 12px; }
+    .loading, .error { margin: 0; font-size: 13px; }
+    .preview-meta { margin: 12px 0 0; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .preview-controls { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; margin-top: 16px; }
+    .preview-controls .btn { min-height: 42px; }
+    .device-warning.info-note {
+      display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 12px;
+      color: var(--text-secondary); background: var(--info-bg); border: 0; border-radius: 8px;
+      font-size: 12px; font-weight: 400; line-height: 1.55;
+    }
+    .info-note .icon { width: 16px; height: 16px; margin-top: 1px; color: var(--accent); }
+    @keyframes qr-arrive { from { opacity: .35; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+
+    /* Account test */
+    .account-card { margin-top: 22px; }
+    .account-card > .card-header { padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+    .account-card > .card-body { padding-top: 20px; }
+    #testPerson.bind-row {
+      display: grid; grid-template-columns: 1.15fr 1fr 1fr auto; gap: 12px; align-items: end;
+    }
+    #testPerson #testPersonName, #testPerson #testGroup, #testPerson #testApp { min-width: 0; }
+    .bind-button { height: 42px; padding-inline: 18px; }
+    .record-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      margin-top: 18px; padding: 13px 14px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); border-radius: 11px;
+    }
+    #testBtn.record-actions { display: flex; gap: 9px; padding: 0; flex-wrap: wrap; }
+    #testInfo.record-summary {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+      margin: 0; padding: 0; color: var(--text-secondary); background: transparent;
+      border: 0; border-radius: 0; font-size: 12px; white-space: nowrap; list-style: none;
+    }
+    #testInfo .numTxt, #testInfo .timeTxt { color: var(--text-secondary); font-size: 12px; }
+    #testInfo .testNum, #testInfo .testTime {
+      color: var(--text-primary); font-family: var(--font-mono); font-size: 15px; font-weight: 700;
+    }
+    #testTimeSec { min-width: 15px; display: inline-block; }
+    .live-dot { width: 7px; height: 7px; margin-right: 3px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px var(--success-bg); }
+    .summary-divider { width: 1px; height: 14px; margin: 0 5px; background: var(--border-mid); }
+    .table-info.stats-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px;
+      margin-top: 18px; padding: 0; background: transparent; border: 0; border-radius: 0;
+    }
+    .stats.stat {
+      min-width: 0; padding: 13px 12px; display: block; color: var(--text-muted);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px;
+      font-size: 12px; transition: transform 240ms var(--ease-spring), box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+    .stat-label { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+    .stat-label .icon { width: 14px; height: 14px; color: var(--text-muted); }
+    .stats .stat-value {
+      display: block; min-height: 25px; margin-top: 7px; overflow: hidden;
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 20px; font-weight: 700;
+      line-height: 1.25; letter-spacing: -.3px; text-overflow: ellipsis; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats .stat-value.text { font-size: 15px; line-height: 25px; font-weight: 600; }
+    .stat-value span { color: inherit; font: inherit; }
+    .stat-value small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 400; letter-spacing: 0; }
+
+    /* Records table */
+    .table-main-wrapper {
+      min-width: 0; margin-top: 18px; overflow: hidden; position: relative;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 11px; box-shadow: none;
+    }
+    .table-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle); }
+    .table-title { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-primary); font-size: 13px; font-weight: 600; }
+    .table-title .icon { width: 16px; height: 16px; color: var(--text-muted); }
+    .table-count { color: var(--text-muted); font-size: 11px; }
+    .table-container { width: 100%; height: auto; max-height: 348px; overflow: auto; background: var(--bg-surface); }
+    .table-container::-webkit-scrollbar { width: 7px; height: 7px; }
+    .table-container::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 8px; }
+    .fixed-table { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: collapse; white-space: nowrap; background: var(--bg-surface); }
+    .app-shell .fixed-table thead th {
+      position: sticky; top: 0; z-index: 2; padding: 11px 12px;
+      color: var(--text-muted); background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px; font-weight: 600; letter-spacing: 0; text-align: left; text-transform: none;
+    }
+    .fixed-table td {
+      padding: 12px; overflow: hidden; color: var(--text-secondary); background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle); font-size: 12px; text-align: left; text-overflow: ellipsis;
+    }
+    .fixed-table tbody tr:nth-child(even):not(.empty-row) td { background: var(--bg-elevated); }
+    .fixed-table tbody tr:hover td { background: var(--info-bg); }
+    .fixed-table tbody tr:last-child td { border-bottom: 0; }
+    .fixed-table th:nth-child(1), .fixed-table td:nth-child(1),
+    .fixed-table th:nth-child(2), .fixed-table td:nth-child(2) { width: 18%; }
+    .fixed-table th:nth-child(3), .fixed-table td:nth-child(3) { width: 15%; }
+    .fixed-table th:nth-child(4), .fixed-table td:nth-child(4) { width: 11%; }
+    .fixed-table th:nth-child(5), .fixed-table td:nth-child(5) { width: 18%; }
+    .fixed-table th:nth-child(6), .fixed-table td:nth-child(6) { width: 20%; }
+    .fixed-table td:nth-child(n+3) { font-family: var(--font-mono); text-align: center; }
+    .fixed-table th:nth-child(n+3) { text-align: center; }
+    .fixed-table td strong { color: var(--text-primary); font-weight: 650; }
+    .speed-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+      border-radius: 999px; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+    }
+    .speed-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .speed-badge.speed-fast { color: var(--success); background: var(--success-bg); }
+    .speed-badge.speed-medium { color: var(--warning); background: var(--warning-bg); }
+    .speed-badge.speed-slow { color: var(--danger); background: var(--danger-bg); }
+    .empty-row td, .fixed-table .empty-row td { height: 142px; padding: 20px; text-align: center !important; background: var(--bg-surface) !important; }
+    .table-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--text-muted); font-family: var(--font-sans); }
+    .table-empty .icon { width: 26px; height: 26px; margin-bottom: 3px; color: var(--border-mid); }
+    .table-empty strong { color: var(--text-secondary) !important; font-size: 13px; }
+    .table-empty span { font-size: 11px; }
+
+    /* Help, footer and toast */
+    .helpbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-top: 16px; padding: 13px 16px; color: var(--text-secondary);
+      background: var(--info-bg); border: 1px solid var(--border-subtle); border-radius: 11px; font-size: 12px;
+    }
+    .help-main, .help-items, .help-items span { display: flex; align-items: center; gap: 8px; }
+    .help-main > span { color: var(--text-secondary); }
+    .help-main > .icon { color: var(--accent); }
+    .help-items { gap: 20px; color: var(--text-muted); }
+    .help-items .icon { width: 14px; height: 14px; }
+    .footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 0; padding: 18px 2px 0; color: var(--text-muted);
+      font-size: 11px; text-align: left; opacity: 1;
+    }
+    .footer span { display: flex; align-items: center; gap: 6px; }
+    .footer .icon { width: 13px; height: 13px; }
+    #toast-container {
+      position: fixed; top: 20px; right: 20px; left: auto; width: auto;
+      display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+      pointer-events: none; z-index: 999999;
+    }
+    .toast {
+      width: min(390px, calc(100vw - 32px)); min-width: 300px; max-width: 390px;
+      margin: 0; padding: 14px 15px; display: flex; align-items: center; gap: 12px;
+      color: var(--text-primary); background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-left-width: 3px; border-radius: 12px;
+      box-shadow: var(--shadow-lg); pointer-events: auto; opacity: 0;
+      transform: translateY(-12px) scale(.95); transform-origin: top right;
+      transition: transform 380ms var(--ease-spring), opacity 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.info { border-left-color: var(--accent); }
+    .toast.info .toast-icon { color: var(--accent); background: var(--info-bg); }
+    .toast-icon { width: 32px; height: 32px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; }
+    .toast-icon .icon { width: 17px; height: 17px; stroke-width: 2.2; }
+    .toast-content { flex: 1; min-width: 0; }
+    .toast-title { margin-bottom: 2px; color: var(--text-primary); font-size: 13px; font-weight: 650; }
+    .toast-message { color: var(--text-secondary); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .toast-close, button.toast-close {
+      width: 30px; height: 30px; min-height: 30px; padding: 0; display: grid; place-items: center;
+      flex: 0 0 auto; color: var(--text-muted); background: transparent; border: 0; border-radius: 7px;
+    }
+    .toast-close .icon { width: 15px; height: 15px; }
+
+    /* Restrained motion: reveal, lift, spring and shimmer */
+    body.motion-ready .reveal { opacity: 0; transform: translateY(18px); }
+    body.motion-ready .reveal.is-visible {
+      opacity: 1; transform: translateY(0);
+      transition: opacity 560ms var(--ease-out-expo), transform 560ms var(--ease-out-expo);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    .btn.shimmer::after {
+      content: ""; position: absolute; inset: -30% auto -30% -45%; width: 34%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+      transform: skewX(-18deg); pointer-events: none;
+    }
+    .btn.shimmer:hover::after { animation: shimmer-sweep 850ms var(--ease-out-expo); }
+    @keyframes shimmer-sweep { from { left: -45%; } to { left: 120%; } }
+    @media (hover: hover) {
+      .btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(28,42,66,.08); }
+      .btn:not(:disabled):active { transform: translateY(0) scale(.95); }
+      .stats.stat:hover { transform: translateY(-3px); border-color: var(--border-mid); box-shadow: var(--shadow-sm); }
+      .segment:hover, .format-tab:hover, .align-tab:hover { transform: none; }
+    }
+
+    /* Responsive browsing */
+    @media (max-width: 1120px) {
+      .settings-panel.workspace { grid-template-columns: minmax(0, 1.15fr) minmax(350px, .85fr); }
+      .table-info.stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .record-toolbar { align-items: flex-start; flex-direction: column; }
+      #testInfo.record-summary { justify-content: flex-start; }
+      .helpbar { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 900px) {
+      body { padding: 22px 20px; }
+      .settings-panel.workspace { grid-template-columns: 1fr; }
+      .card.preview-section { position: static; }
+      #qrcode-container { min-height: 320px; }
+      #testPerson.bind-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bind-button { width: 100%; }
+      .help-items { flex-wrap: wrap; row-gap: 6px; }
+    }
+    @media (max-width: 600px) {
+      html { font-size: 14px; }
+      body { padding: 16px 12px 20px; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 18px; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 11px; }
+      .brand h1 { font-size: 20px; }
+      .brand p { font-size: 12px; }
+      .theme-control { width: 100%; justify-content: space-between; }
+      .theme-switcher.segmented { flex: 1; }
+      .theme-switcher .theme-dot.segment { flex: 1; min-width: 0; min-height: 40px; }
+      .card { border-radius: 13px; }
+      .card-header { padding: 18px 16px 15px; }
+      .card-body { padding: 0 16px 18px; }
+      .card-title { font-size: 16px; }
+      .card-header .badge { padding: 4px 8px; font-size: 10px; }
+      .form-grid { grid-template-columns: 1fr; gap: 14px; }
+      .section-heading { align-items: flex-start; }
+      .input-action { align-items: flex-start; flex-direction: column; }
+      .input-action .btn { width: 100%; }
+      textarea { min-height: 116px; }
+      .btn { min-height: 42px; }
+      .timer-top { flex-direction: column; }
+      .timer-status { align-self: flex-start; }
+      .timer-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+      .timer-buttons .btn:first-child { grid-column: 1 / -1; }
+      .preview-toolbar { margin-bottom: 12px; }
+      #qrcode-container { min-height: 290px; padding: 14px; }
+      #qrcode canvas, #qrcode > svg, #qrcode > table { width: min(100%, 260px); }
+      .preview-controls { grid-template-columns: 1fr; }
+      #testPerson.bind-row { grid-template-columns: 1fr; }
+      .record-toolbar { padding: 12px; }
+      #testBtn.record-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #testInfo.record-summary { flex-wrap: wrap; white-space: normal; }
+      .table-info.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .stats.stat { padding: 12px; }
+      .stats .stat-value { font-size: 19px; }
+      .table-titlebar { padding: 11px 12px; }
+      .fixed-table { min-width: 680px; }
+      .helpbar { padding: 12px 14px; }
+      .help-main { align-items: flex-start; flex-wrap: wrap; }
+      .help-main > span { width: 100%; }
+      .help-items { align-items: flex-start; flex-direction: column; gap: 7px; }
+      .footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+      #toast-container { top: 12px; right: 12px; left: 12px; }
+      .toast { width: 100%; min-width: 0; max-width: none; transform-origin: top center; }
+    }
+
+    /* ================================================================
        REDUCED MOTION
        ================================================================ */
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       *, *::before, *::after {
+        scroll-behavior: auto !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
       }
+      body.motion-ready .reveal,
+      body.motion-ready .reveal.is-visible { opacity: 1; transform: none; }
+      .btn.shimmer::after { display: none; }
     }
   </style>
 </head>
 
-<body>
-  <div class="container">
-    <header>
-      <h1>账号测试专用版本</h1>
-      <div class="theme-switcher">
-        <span class="theme-dot" data-theme="warm" title="暖白"></span>
-        <span class="theme-dot active" data-theme="tech" title="纯白"></span>
-        <span class="theme-dot" data-theme="anime" title="动漫风"></span>
+<body data-theme="tech">
+  <svg class="svg-sprite" aria-hidden="true" width="0" height="0">
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 19v2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.2a1.8 1.8 0 0 0 1.1-3.2 1.8 1.8 0 0 1 1.1-3.2H17a4 4 0 0 0 4-4C21 6.2 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r=".8"/><circle cx="10" cy="6.8" r=".8"/><circle cx="14.5" cy="7" r=".8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h3M11 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4M7 16l-1 1a3.5 3.5 0 0 1-5-5l3-3a3.5 3.5 0 0 1 5 0M15 8l1-1a3.5 3.5 0 0 1 5 5l-3 3a3.5 3.5 0 0 1-5 0"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h14"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M4 5h16M7 12h10M5 19h14"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M4 5h16M10 12h10M6 19h14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 13 13 20 3 10V3h7Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-bind" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M4 20v-2a6 6 0 0 1 9-5M17 14v6M14 17h6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8ZM14 3v5h5M12 18v-7m-3 3 3 3 3-3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 13l4-4M7 17h10"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  </svg>
+
+  <main class="container app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg></div>
+        <div>
+          <h1>链接转二维码</h1>
+          <p>账号测试工具 · 快速生成、记录与导出</p>
+        </div>
+      </div>
+      <div class="theme-control">
+        <span class="theme-label"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-palette"/></svg>外观</span>
+        <div class="theme-switcher segmented" role="group" aria-label="界面配色">
+          <button type="button" class="theme-dot segment" data-theme="warm" aria-pressed="false">暖白</button>
+          <button type="button" class="theme-dot segment active" data-theme="tech" aria-pressed="true">纯白</button>
+          <button type="button" class="theme-dot segment" data-theme="anime" aria-pressed="false">淡粉</button>
+        </div>
       </div>
     </header>
 
-    <div class="settings-panel">
-      <div class="left-panel">
-            <!-- 二维码输入框 -->
-            <div class="section">
-              <div class="form-group">
-                <label for="qr-content">二维码内容</label>
-                <textarea id="qr-content" placeholder="输入文本或URL"></textarea>
-              </div>
-
-              <div class="form-group">
-                <label>天猫链接简化</label>
-                <div class="qr-type-selector">
-                  <button id="formatBtn" class="success">点击简化</button>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>二维码类型</label>
-                <div class="qr-type-selector">
-                  <div class="qr-type-btn active" data-type="canvas">
-                    Canvas
-                  </div>
-                  <div class="qr-type-btn" data-type="svg">SVG</div>
-                  <div class="qr-type-btn" data-type="table">Table</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 高级选项和尺寸设置组合区域 -->
-            <div class="combined-section">
-              <div class="section">
-                <h2>高级选项</h2>
-                <div class="color-inputs">
-                  <div class="form-group">
-                    <label for="qr-color">二维码颜色</label>
-                    <input type="text" id="qr-color" value="#000000" placeholder="颜色代码" />
-                  </div>
-
-                  <div class="form-group">
-                    <label for="bg-color">背景颜色</label>
-                    <input type="text" id="bg-color" value="#ffffff" placeholder="颜色代码" />
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="error-correction">纠错级别</label>
-                  <select id="error-correction">
-                    <option value="L">L (7%)</option>
-                    <option value="M" selected>M (15%)</option>
-                    <option value="Q">Q (25%)</option>
-                    <option value="H">H (30%)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="section">
-                <h2>尺寸设置</h2>
-                <div class="form-group">
-                  <label for="qr-size">尺寸（像素）</label>
-                  <div class="slider-container">
-                    <input type="range" id="qr-size" min="100" max="400" value="200" step="10" />
-                    <span class="slider-value" id="qr-size-value">200</span>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="qr-margin">边距（像素）</label>
-                  <div class="slider-container">
-                    <input type="range" id="qr-margin" min="0" max="50" value="10" step="1" />
-                    <span class="slider-value" id="qr-margin-value">10</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div class="settings-panel workspace">
+      <section class="card settings-card reveal" aria-labelledby="settings-title">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="settings-title"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>二维码设置</h2>
+            <p class="card-subtitle">输入内容并调整输出样式，预览将自动更新</p>
           </div>
-
-          <div class="right-panel">
-            <!-- 倒计时 -->
-            <div class="timer-section">
-              <h2>自动清空</h2>
-              <div class="form-group">
-                <label for="clear-timer">设置倒计时（秒）</label>
-                <div class="slider-container">
-                  <input type="range" id="clear-timer" min="5" max="120" value="5" step="5" />
-                  <span class="slider-value" id="clear-timer-value">5</span>
-                </div>
-              </div>
-
-              <div class="auto-timer-info">
-                点击开始计时后一直开启，直到手动停止。
-              </div>
-
-              <div class="timer-controls">
-                <button id="pause-timer" class="success">开始计时</button>
-                <button id="reset-timer" class="secondary">重置计时</button>
-                <button id="clear-now" class="danger">清空内容</button>
-              </div>
-
-              <div>
-                <p>
-                  剩余:
-                  <span id="timer-display" class="timer-display">0</span> 秒
-                </p>
-              </div>
-            </div>
-
-            <!-- 账号测试 -->
-            <div class="section">
-              <h2>账号测试</h2>
-              <div id="testPerson">
-                <input type="text" id="testPersonName" placeholder="请输入姓名" />
-                <select id="testGroup">
-                  <option value="1">申诉</option>
-                  <option value="2">预审</option>
-                  <option value="3">质检</option>
-                  <option value="4">其他</option>
-                </select>
-                <select id="testApp">
-                  <option value="1">淘宝App</option>
-                  <option value="2">天猫App</option>
-                  <option value="3">京东App</option>
-                </select>
-                <button id="bindInfoBtn" class="success">绑定信息</button>
-              </div>
-              <div id="testBtn">
-                <button id="startEndBtn" class="success">开始记录</button>
-                <button id="pauseResumeBtn" class="primary">暂停记录</button>
-                <button id="clearTestDataBtn" class="danger">清空数据</button>
-                <button id="exportTestDataBtn" class="warning">导出表格</button>
-              </div>
-
-              <ul id="testInfo">
-                <li>
-                  <span class="numTxt">已扫数量:</span>
-                  <span id="testNum" class="testNum">0</span>
-                  <span>条</span>
-                </li>
-                <li>
-                  <span class="timeTxt">本轮用时:</span>
-                  <span id="testTimeMin" class="testTime">0</span>
-                  <span>分</span>
-                  <span id="testTimeSec" class="testTime">0</span>
-                  <span>秒</span>
-                </li>
-              </ul>
-              <!-- 表格 -->
-              <div class="table-main-wrapper">
-                <div class="table-info">
-                  <div class="stats">👥 姓名：<span>--</span></div>
-                  <div class="stats">🏷️ 类别：<span>--</span></div>
-                  <div class="stats">📊 账号：<span>--</span> 个</div>
-                  <div class="stats">⏰ 总时长：<span>--</span> 分钟</div>
-                  <div class="stats">📊 总浏览：<span>--</span> 条</div>
-                  <div class="stats">⏱️ 总平均：<span>--</span> 秒</div>
-                  <div class="stats">📱 应用：<span>--</span></div>
-                </div>
-
-                <div class="table-container">
-                  <table class="fixed-table">
-                    <thead>
-                      <tr>
-                        <th>开始时间</th>
-                        <th>结束时间</th>
-                        <th>用时(秒)</th>
-                        <th>账号</th>
-                        <th>浏览数(条)</th>
-                        <th>速度(秒/条)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td class="speed-fast">--</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
+          <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>本地生成</span>
         </div>
+        <div class="card-body">
+          <section class="form-section" aria-labelledby="content-label">
+            <div class="section-heading">
+              <h3 id="content-label"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>二维码内容</h3>
+              <span class="hint">支持文本及网页链接</span>
+            </div>
+            <label class="sr-only" for="qr-content">二维码内容</label>
+            <textarea id="qr-content" placeholder="粘贴链接或输入文本，例如 https://example.com" aria-describedby="content-help"></textarea>
+            <div class="input-action">
+              <span class="hint" id="content-help"><span id="qr-char-count">0</span> 个字符 · 输入后自动生成</span>
+              <button type="button" id="formatBtn" class="btn btn-soft"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>简化天猫链接</span></button>
+            </div>
+          </section>
 
-        <div class="preview-section">
-          <div class="preview-header">
-            <div class="position-selector">
-              <div class="position-btn" data-position="left">左</div>
-              <div class="position-btn active" data-position="center">中</div>
-              <div class="position-btn" data-position="right">右</div>
+          <section class="form-section" aria-label="输出设置">
+            <div class="form-grid">
+              <div class="field">
+                <span class="field-label" id="qr-type-label">输出格式</span>
+                <div class="qr-type-selector format-tabs" role="group" aria-labelledby="qr-type-label">
+                  <button type="button" class="qr-type-btn format-tab active" data-type="canvas" aria-pressed="true">Canvas</button>
+                  <button type="button" class="qr-type-btn format-tab" data-type="svg" aria-pressed="false">SVG</button>
+                  <button type="button" class="qr-type-btn format-tab" data-type="table" aria-pressed="false">Table</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="error-correction">纠错级别</label>
+                <select id="error-correction" class="input">
+                  <option value="L">L · 7%</option>
+                  <option value="M" selected>M · 15%（推荐）</option>
+                  <option value="Q">Q · 25%</option>
+                  <option value="H">H · 30%</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="appearance-title">
+            <div class="section-heading">
+              <h3 id="appearance-title">外观与尺寸</h3>
+              <span class="hint">下载保留原始清晰度</span>
+            </div>
+            <div class="form-grid color-inputs">
+              <div class="field">
+                <label class="field-label" for="qr-color">二维码颜色</label>
+                <input class="input color-text" type="text" id="qr-color" value="#111827" placeholder="#111827" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="bg-color">背景颜色</label>
+                <input class="input color-text" type="text" id="bg-color" value="#ffffff" placeholder="#ffffff" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="qr-size">尺寸</label>
+                <div class="slider-container">
+                  <input type="range" id="qr-size" min="100" max="400" value="200" step="10" />
+                  <span class="slider-value"><span id="qr-size-value">200</span><small>px</small></span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="qr-margin">边距</label>
+                <div class="slider-container">
+                  <input type="range" id="qr-margin" min="0" max="50" value="10" step="1" />
+                  <span class="slider-value"><span id="qr-margin-value">10</span><small>px</small></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="timer-title">
+            <div class="timer-box">
+              <div class="timer-top">
+                <div>
+                  <h3 class="timer-title" id="timer-title"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg>自动清空</h3>
+                  <p class="timer-desc">开启后持续监听，倒计时结束自动清空内容</p>
+                </div>
+                <span class="timer-status">剩余 <span id="timer-display" class="timer-display">0</span> 秒</span>
+              </div>
+              <div class="timer-controls">
+                <div class="slider-container timer-slider">
+                  <label class="sr-only" for="clear-timer">倒计时秒数</label>
+                  <input type="range" id="clear-timer" min="5" max="120" value="5" step="5" />
+                  <span class="slider-value"><span id="clear-timer-value">5</span><small>秒</small></span>
+                </div>
+                <div class="timer-buttons">
+                  <button type="button" id="pause-timer" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-label">开始计时</span></button>
+                  <button type="button" id="reset-timer" class="btn secondary"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>重置</span></button>
+                  <button type="button" id="clear-now" class="btn danger"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>立即清空</span></button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="card preview-section preview-card reveal" aria-labelledby="preview-title">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="preview-title"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>二维码预览</h2>
+            <p class="card-subtitle">使用手机扫码检查内容是否正确</p>
+          </div>
+          <span class="badge format-badge" id="current-format">Canvas</span>
+        </div>
+        <div class="card-body">
+          <div class="preview-toolbar">
+            <span class="field-label" id="position-label">对齐方式</span>
+            <div class="position-selector align-tabs" role="group" aria-labelledby="position-label">
+              <button type="button" class="position-btn align-tab" data-position="left" aria-label="左对齐" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-align-left"/></svg></button>
+              <button type="button" class="position-btn align-tab active" data-position="center" aria-label="居中对齐" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-align-center"/></svg></button>
+              <button type="button" class="position-btn align-tab" data-position="right" aria-label="右对齐" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-align-right"/></svg></button>
             </div>
           </div>
-
           <div id="qrcode-container" class="position-center">
             <div id="qrcode">
-              <p class="loading">等待生成...</p>
+              <div class="qr-empty"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><strong>等待输入内容</strong><span>二维码将在这里显示</span></div>
             </div>
           </div>
-
+          <div class="preview-meta" id="preview-meta">200 × 200 px · 边距 10 px · 纠错 M</div>
           <div class="preview-controls">
-            <button id="download-btn" class="success">下载</button>
-            <button id="refresh-btn" class="secondary">刷新</button>
+            <button type="button" id="download-btn" class="btn primary shimmer" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>下载二维码</span></button>
+            <button type="button" id="refresh-btn" class="btn secondary"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>刷新预览</span></button>
           </div>
+          <div class="device-warning info-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <span>若二维码未显示，可切换 Canvas、SVG 或 Table 格式后重试。</span>
+          </div>
+        </div>
+      </aside>
+    </div>
 
-          <div class="device-warning">
-            提示: 二维码不显示请切换类型（Canvas/SVG/Table）
+    <section class="card account-card reveal" aria-labelledby="account-title">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="account-title"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>账号测试</h2>
+          <p class="card-subtitle">绑定测试人员信息，记录每轮扫码与浏览效率</p>
+        </div>
+        <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>数据仅保存在本机</span>
+      </div>
+      <div class="card-body">
+        <div id="testPerson" class="bind-row">
+          <div class="field">
+            <label class="field-label" for="testPersonName">测试人员</label>
+            <input type="text" class="input" id="testPersonName" placeholder="请输入姓名" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="testGroup">测试类别</label>
+            <select id="testGroup" class="input">
+              <option value="1">申诉</option>
+              <option value="2">预审</option>
+              <option value="3">质检</option>
+              <option value="4">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="testApp">测试应用</label>
+            <select id="testApp" class="input">
+              <option value="1">淘宝 App</option>
+              <option value="2">天猫 App</option>
+              <option value="3">京东 App</option>
+            </select>
+          </div>
+          <button type="button" id="bindInfoBtn" class="btn btn-soft bind-button"><svg class="icon" aria-hidden="true"><use href="#i-bind"/></svg><span>绑定信息</span></button>
+        </div>
+
+        <div class="record-toolbar">
+          <div id="testBtn" class="record-actions">
+            <button type="button" id="startEndBtn" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-label">开始记录</span></button>
+            <button type="button" id="pauseResumeBtn" class="btn secondary"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span class="btn-label">暂停记录</span></button>
+            <button type="button" id="clearTestDataBtn" class="btn danger"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>清空数据</span></button>
+            <button type="button" id="exportTestDataBtn" class="btn secondary"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg><span>导出表格</span></button>
+          </div>
+          <div id="testInfo" class="record-summary" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="numTxt">本轮已扫描</span>
+            <strong id="testNum" class="testNum">0</strong><span>条</span>
+            <span class="summary-divider" aria-hidden="true"></span>
+            <span class="timeTxt">用时</span>
+            <strong class="testTime"><span id="testTimeMin">0</span>:<span id="testTimeSec">00</span></strong>
           </div>
         </div>
 
-        <div class="troubleshoot-section">
-          <h3>故障排除</h3>
-          <ul>
-            <li>二维码不显示请切换类型</li>
-            <li>确保输入内容非空</li>
-            <li>URL需包含http://或https://</li>
-            <li>浏览器扩展可能阻止生成</li>
-          </ul>
+        <div class="table-info stats-grid" aria-label="账号测试汇总">
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>姓名</div><div class="stat-value text" id="stat-name">--</div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>类别</div><div class="stat-value text" id="stat-type">--</div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>账号</div><div class="stat-value"><span id="stat-accounts">--</span><small>个</small></div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg>总时长</div><div class="stat-value"><span id="stat-total-time">--</span><small>分钟</small></div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>总浏览</div><div class="stat-value"><span id="stat-total-views">--</span><small>条</small></div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg>总平均</div><div class="stat-value"><span id="stat-total-avg">--</span><small>秒</small></div></div>
+          <div class="stats stat"><div class="stat-label"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>应用</div><div class="stat-value text" id="stat-app">--</div></div>
         </div>
 
-        <div class="footer">
-          <p>© 2025 二维码生成工具 | 完全兼容所有设备</p>
+        <div class="table-main-wrapper">
+          <div class="table-titlebar">
+            <h3 class="table-title"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>测试记录</h3>
+            <span class="table-count" id="record-count">共 0 轮记录</span>
+          </div>
+          <div class="table-container" tabindex="0" role="region" aria-label="测试记录表格，可横向滚动">
+            <table class="fixed-table">
+              <thead><tr><th>开始时间</th><th>结束时间</th><th>用时（秒）</th><th>账号</th><th>浏览数（条）</th><th>速度（秒/条）</th></tr></thead>
+              <tbody>
+                <tr class="empty-row"><td colspan="6"><div class="table-empty"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><strong>暂无测试记录</strong><span>完成一轮记录后将在此显示</span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-  </div>
+      </div>
+    </section>
 
-  <!-- 弹窗容器 -->
-  <div id="toast-container"></div>
-</body>
+    <aside class="helpbar reveal" aria-label="使用提示">
+      <div class="help-main"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><strong>使用提示</strong><span>输入链接后自动生成二维码，建议扫码确认后再开始记录。</span></div>
+      <div class="help-items"><span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>链接需包含 http:// 或 https://</span><span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>记录保存在当前浏览器</span></div>
+    </aside>
+
+    <footer class="footer">
+      <span><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>链接转二维码 · 账号测试工具</span>
+      <span>简洁、高效、本地可用</span>
+    </footer>
+  </main>
+
+  <div id="toast-container" aria-live="polite" aria-atomic="false"></div>
 <!-- 全局弹窗 -->
 <script>
   // 弹窗管理器
   const ToastManager = {
     container: document.getElementById("toast-container"),
 
-    // 显示弹窗
     show(options) {
       const {
-        type = "success", // 'success' 或 'error'
+        type = "success",
         title = "提示",
         message = "操作成功",
-        duration = 3000, // 显示时间，默认3秒
-        closable = true, // 是否可手动关闭
+        duration = 3000,
+        closable = true,
       } = options;
-
-      // 创建弹窗元素
+      const toastType = ["success", "error", "info"].includes(type) ? type : "info";
       const toast = document.createElement("div");
-      toast.className = `toast ${type}`;
+      const iconWrap = document.createElement("div");
+      const content = document.createElement("div");
+      const titleElement = document.createElement("div");
+      const messageElement = document.createElement("div");
+      let hideTimer = null;
+      let removeTimer = null;
 
-      // 设置图标
-      const icon = type === "success" ? "✓" : "✕";
+      toast.className = `toast ${toastType}`;
+      toast.setAttribute("role", toastType === "error" ? "alert" : "status");
+      iconWrap.className = "toast-icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.innerHTML = `<svg class="icon"><use href="#${toastType === "success" ? "i-check" : toastType === "error" ? "i-close" : "i-info"}"/></svg>`;
+      content.className = "toast-content";
+      titleElement.className = "toast-title";
+      titleElement.textContent = String(title);
+      messageElement.className = "toast-message";
+      messageElement.textContent = String(message);
+      content.append(titleElement, messageElement);
+      toast.append(iconWrap, content);
 
-      // 构建弹窗HTML
-      toast.innerHTML = `
-          <div class="toast-icon">${icon}</div>
-          <div class="toast-content">
-            <div class="toast-title">${title}</div>
-            <div class="toast-message">${message}</div>
-          </div>
-          ${closable ? '<div class="toast-close" onclick="this.closest(\'.toast\').remove()">✕</div>' : ""}
-        `;
+      const dismiss = () => {
+        if (!toast.parentElement) return;
+        clearTimeout(hideTimer);
+        clearTimeout(removeTimer);
+        toast.classList.remove("show");
+        removeTimer = setTimeout(() => toast.remove(), 400);
+      };
 
-      // 添加到容器
-      this.container.appendChild(toast);
-
-      // 使用 setTimeout 确保动画生效
-      setTimeout(() => {
-        toast.classList.add("show");
-      }, 10);
-
-      // 设置定时器自动移除
-      if (duration > 0) {
-        setTimeout(() => {
-          if (toast.parentElement) {
-            toast.classList.remove("show");
-            // 等待动画完成后移除元素
-            setTimeout(() => {
-              if (toast.parentElement) {
-                toast.remove();
-              }
-            }, 400);
-          }
-        }, duration);
+      if (closable) {
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "toast-close";
+        closeButton.setAttribute("aria-label", "关闭提示");
+        closeButton.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
+        closeButton.addEventListener("click", dismiss);
+        toast.appendChild(closeButton);
       }
 
+      this.container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      if (duration > 0) hideTimer = setTimeout(dismiss, duration);
       return toast;
     },
 
-    // 快捷方法：成功弹窗
     success(message, title = "成功") {
-      return this.show({
-        type: "success",
-        title,
-        message,
-      });
+      return this.show({ type: "success", title, message });
     },
 
-    // 快捷方法：失败弹窗
     error(message, title = "失败") {
-      return this.show({
-        type: "error",
-        title,
-        message,
-      });
+      return this.show({ type: "error", title, message });
     },
 
-    // 快捷方法：信息提示弹窗
     info(message, title = "提示") {
-      return this.show({
-        type: "success",
-        title,
-        message,
-      });
+      return this.show({ type: "info", title, message });
     },
   };
 
@@ -2864,7 +3454,6 @@
 <!-- 二维码相关 -->
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // ... (所有变量声明保持不变) ...
     const qrContent = document.getElementById("qr-content");
     const qrSize = document.getElementById("qr-size");
     const qrMargin = document.getElementById("qr-margin");
@@ -2886,104 +3475,126 @@
     const sizeValue = document.getElementById("qr-size-value");
     const marginValue = document.getElementById("qr-margin-value");
     const timerValue = document.getElementById("clear-timer-value");
+    const qrCharCount = document.getElementById("qr-char-count");
+    const currentFormat = document.getElementById("current-format");
+    const previewMeta = document.getElementById("preview-meta");
     let countdownInterval = null;
     let secondsLeft = 0;
     let currentQRType = "canvas";
     let currentQRCode = null;
     let hasContent = false;
     let currentPosition = "center";
-    let isMonitoring = false; // 是否处于监听状态
-    let isTimerRunning = false; // 计时器是否正在运行
+    let isMonitoring = false;
+    let isTimerRunning = false;
+    let qrRenderFrame = null;
 
-    generateQRCode();
     updateSliderValues();
+    generateQRCode();
 
-    function getContentHash(str) {
-      let hash = 0;
-      if (str.length === 0) return hash;
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash |= 0;
-      }
-      return hash;
+    function setButtonLabel(button, label, iconName) {
+      const labelElement = button?.querySelector(".btn-label");
+      const iconUse = button?.querySelector("use");
+      if (labelElement) labelElement.textContent = label;
+      if (iconUse && iconName) iconUse.setAttribute("href", `#${iconName}`);
+    }
+
+    function updateRangeProgress(input) {
+      const min = Number(input.min) || 0;
+      const max = Number(input.max) || 100;
+      const value = Number(input.value);
+      const progress = max === min ? 0 : ((value - min) / (max - min)) * 100;
+      input.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
+    }
+
+    function updatePreviewMeta() {
+      previewMeta.textContent = `${qrSize.value} × ${qrSize.value} px · 边距 ${qrMargin.value} px · 纠错 ${errorCorrection.value}`;
     }
 
     function updateSliderValues() {
       sizeValue.textContent = qrSize.value;
       marginValue.textContent = qrMargin.value;
       timerValue.textContent = clearTimer.value;
+      document.querySelectorAll('input[type="range"]').forEach(updateRangeProgress);
+      updatePreviewMeta();
     }
 
-    // 输入框监听 - 只在监控模式下生效
+    function scheduleQRCodeGeneration() {
+      updatePreviewMeta();
+      if (qrRenderFrame) cancelAnimationFrame(qrRenderFrame);
+      qrRenderFrame = requestAnimationFrame(() => {
+        qrRenderFrame = null;
+        generateQRCode();
+      });
+    }
+
     qrContent.addEventListener("input", function () {
-      generateQRCode();
       hasContent = !!this.value.trim();
-
-      // 如果处于监控状态且计时器未运行，且有内容，则开始倒计时
-      if (isMonitoring && !isTimerRunning && hasContent) {
-        startTimer();
-      }
-
+      qrCharCount.textContent = this.value.length;
+      scheduleQRCodeGeneration();
+      if (isMonitoring && !isTimerRunning && hasContent) startTimer();
     });
 
     qrSize.addEventListener("input", function () {
       sizeValue.textContent = this.value;
-      generateQRCode();
+      updateRangeProgress(this);
+      scheduleQRCodeGeneration();
     });
 
     qrMargin.addEventListener("input", function () {
       marginValue.textContent = this.value;
-      generateQRCode();
+      updateRangeProgress(this);
+      scheduleQRCodeGeneration();
     });
 
     clearTimer.addEventListener("input", function () {
       timerValue.textContent = this.value;
-      // 如果计时器正在运行，用新的时间重启
+      updateRangeProgress(this);
       if (isTimerRunning && hasContent) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        isTimerRunning = false;
         startTimer();
       } else {
-        // 如果计时器未运行，只是更新显示值
         secondsLeft = parseInt(this.value) || 0;
         updateTimerDisplay();
       }
     });
 
-    qrColor.addEventListener("input", generateQRCode);
-    bgColor.addEventListener("input", generateQRCode);
-    errorCorrection.addEventListener("change", generateQRCode);
+    qrColor.addEventListener("input", scheduleQRCodeGeneration);
+    bgColor.addEventListener("input", scheduleQRCodeGeneration);
+    errorCorrection.addEventListener("change", scheduleQRCodeGeneration);
 
     qrTypeBtns.forEach((btn) => {
       btn.addEventListener("click", function () {
-        qrTypeBtns.forEach((b) => b.classList.remove("active"));
-        this.classList.add("active");
-        currentQRType = this.getAttribute("data-type");
-        generateQRCode();
+        qrTypeBtns.forEach((item) => {
+          const isActive = item === this;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        currentQRType = this.dataset.type;
+        currentFormat.textContent = this.textContent.trim();
+        scheduleQRCodeGeneration();
       });
     });
 
     positionBtns.forEach((btn) => {
       btn.addEventListener("click", function () {
-        positionBtns.forEach((b) => b.classList.remove("active"));
-        this.classList.add("active");
-        currentPosition = this.getAttribute("data-position");
+        positionBtns.forEach((item) => {
+          const isActive = item === this;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        currentPosition = this.dataset.position;
         updatePosition();
       });
     });
 
     function updatePosition() {
-      qrcodeContainer.classList.remove(
-        "position-left",
-        "position-center",
-        "position-right",
-      );
+      qrcodeContainer.classList.remove("position-left", "position-center", "position-right");
       qrcodeContainer.classList.add(`position-${currentPosition}`);
     }
 
-    refreshBtn.addEventListener("click", function () {
-      generateQRCode();
-    });
-
+    refreshBtn.addEventListener("click", generateQRCode);
     downloadBtn.addEventListener("click", downloadQRCode);
     formatBtn.addEventListener("click", extractRequiredUrl);
 
@@ -3003,7 +3614,7 @@
       secondsLeft = seconds;
       isTimerRunning = true;
       updateTimerDisplay();
-      pauseTimerBtn.textContent = "停止计时";
+      setButtonLabel(pauseTimerBtn, "停止计时", "i-stop");
 
       countdownInterval = setInterval(() => {
         secondsLeft--;
@@ -3031,7 +3642,7 @@
       if (!isMonitoring) {
         // 点击"开始计时" - 进入监控模式
         isMonitoring = true;
-        this.textContent = "停止计时";
+        setButtonLabel(this, "停止计时", "i-stop");
         
         // 如果当前有内容且计时器未运行，立即开始倒计时
         if (hasContent && !isTimerRunning) {
@@ -3040,7 +3651,7 @@
       } else {
         // 点击"停止计时" - 退出监控模式
         isMonitoring = false;
-        this.textContent = "开始计时";
+        setButtonLabel(this, "开始计时", "i-play");
         
         // 停止计时器
         if (countdownInterval) {
@@ -3085,7 +3696,7 @@
           countdownInterval = null;
           isTimerRunning = false;
         }
-        pauseTimerBtn.textContent = "停止计时";
+        setButtonLabel(pauseTimerBtn, "停止计时", "i-stop");
       }
       
       secondsLeft = 0;
@@ -3098,25 +3709,39 @@
       timerDisplay.classList.toggle("timer-warn", secondsLeft > 10 && secondsLeft <= 30);
     }
 
-    // ... (generateQRCode, generateCanvasQR, generateSVGQR, generateTableQR, downloadQRCode, extractRequiredUrl 等函数保持不变) ...
     function generateQRCode() {
+      if (qrRenderFrame) {
+        cancelAnimationFrame(qrRenderFrame);
+        qrRenderFrame = null;
+      }
       const content = qrContent.value.trim();
       const size = parseInt(qrSize.value);
       const margin = parseInt(qrMargin.value);
-      const darkColor = qrColor.value;
-      const lightColor = bgColor.value;
+      const darkColor = qrColor.value.trim();
+      const lightColor = bgColor.value.trim();
       const correctionLevel = errorCorrection.value;
+      hasContent = !!content;
+      qrCharCount.textContent = qrContent.value.length;
+      currentQRCode = null;
+      downloadBtn.disabled = true;
+      updatePreviewMeta();
 
       if (!content) {
-        qrcodeDiv.innerHTML = '<p class="error">请输入内容</p>';
+        qrcodeDiv.innerHTML = '<div class="qr-empty"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><strong>等待输入内容</strong><span>二维码将在这里显示</span></div>';
+        return;
+      }
+      if (margin * 2 >= size) {
+        qrcodeDiv.innerHTML = '<p class="error">边距过大，请减小边距或增大二维码尺寸</p>';
+        return;
+      }
+      if (!CSS.supports("color", darkColor) || !CSS.supports("color", lightColor)) {
+        qrcodeDiv.innerHTML = '<p class="error">颜色格式不正确，请输入有效颜色代码</p>';
         return;
       }
 
-      qrcodeDiv.innerHTML = '<p class="loading">生成中...</p>';
-
+      qrcodeDiv.innerHTML = '<p class="loading">正在生成二维码...</p>';
       try {
-        const typeNumber = 0;
-        const qr = qrcode(typeNumber, correctionLevel);
+        const qr = qrcode(0, correctionLevel);
         qr.addData(content);
         qr.make();
 
@@ -3127,10 +3752,10 @@
         } else {
           generateTableQR(qr, size, margin, darkColor, lightColor);
         }
+        downloadBtn.disabled = !currentQRCode;
       } catch (error) {
         console.error("生成异常:", error);
-        qrcodeDiv.innerHTML =
-          '<p class="error">生成失败: ' + error.message + "</p>";
+        qrcodeDiv.innerHTML = '<p class="error">生成失败，请缩短内容或调整设置后重试</p>';
       }
     }
 
@@ -3269,16 +3894,21 @@
 
     function extractRequiredUrl() {
       try {
-        const url = new URL(qrContent.value);
+        const url = new URL(qrContent.value.trim());
         const params = new URLSearchParams(url.search);
         const requiredParams = new URLSearchParams();
         if (params.get("id")) requiredParams.append("id", params.get("id"));
-        if (params.get("skuId"))
-          requiredParams.append("skuId", params.get("skuId"));
-        const newUrl = `${url.origin}${url.pathname}?${requiredParams.toString()}`;
-        qrContent.value = newUrl;
+        if (params.get("skuId")) requiredParams.append("skuId", params.get("skuId"));
+        if (!requiredParams.toString()) {
+          ToastManager.info("未检测到 id 或 skuId 参数，链接无需简化");
+          return;
+        }
+        qrContent.value = `${url.origin}${url.pathname}?${requiredParams.toString()}`;
         generateQRCode();
-      } catch (e) { }
+        ToastManager.success("已保留商品 id 和 skuId 参数", "链接已简化");
+      } catch (error) {
+        ToastManager.error("请输入包含 http:// 或 https:// 的有效链接", "无法简化");
+      }
     }
 
     const script = document.createElement("script");
@@ -3328,6 +3958,15 @@
       '4': '其他'
     };
 
+    function setButtonState(button, label, iconName, className) {
+      if (!button) return;
+      const labelElement = button.querySelector('.btn-label');
+      const iconUse = button.querySelector('use');
+      if (labelElement) labelElement.textContent = label;
+      if (iconUse) iconUse.setAttribute('href', `#${iconName}`);
+      button.className = className;
+    }
+
     // 工具函数：获取内容hash
     function getContentHash(str) {
       let hash = 0;
@@ -3339,9 +3978,6 @@
       }
       return hash;
     }
-
-    // 加载初始数据并自动填充表单
-    loadInitialData();
 
     // 绑定信息
     if (bindInfoBtn) {
@@ -3452,9 +4088,13 @@
           clearTable();
           updateDisplay();
           resetButtons();
-          // 清空输入框
+          // 清空输入框与本轮状态
           if (testPersonName) testPersonName.value = '';
           if (testGroup) testGroup.value = '1';
+          if (testApp) testApp.value = '1';
+          if (testNumSpan) testNumSpan.textContent = '0';
+          if (testTimeMinSpan) testTimeMinSpan.textContent = '0';
+          if (testTimeSecSpan) testTimeSecSpan.textContent = '00';
           ToastManager?.success('所有数据已清空', '清空成功');
         }
       });
@@ -3503,15 +4143,13 @@
       }
 
       // 更新按钮
-      startEndBtn.textContent = '结束记录';
-      startEndBtn.className = 'btn danger';
-      pauseResumeBtn.textContent = '暂停记录';
-      pauseResumeBtn.className = 'btn primary';
+      setButtonState(startEndBtn, '结束记录', 'i-stop', 'btn danger');
+      setButtonState(pauseResumeBtn, '暂停记录', 'i-pause', 'btn secondary');
 
       // 重置显示
       if (testNumSpan) testNumSpan.textContent = '0';
       if (testTimeMinSpan) testTimeMinSpan.textContent = '0';
-      if (testTimeSecSpan) testTimeSecSpan.textContent = '0';
+      if (testTimeSecSpan) testTimeSecSpan.textContent = '00';
 
       // 启动计时器
       if (testTimerInterval) clearInterval(testTimerInterval);
@@ -3525,8 +4163,7 @@
       isPaused = true;
       currentTestPauseTime = Date.now();
 
-      pauseResumeBtn.textContent = '继续记录';
-      pauseResumeBtn.className = 'btn success';
+      setButtonState(pauseResumeBtn, '继续记录', 'i-play', 'btn primary');
 
       if (testTimerInterval) {
         clearInterval(testTimerInterval);
@@ -3542,8 +4179,7 @@
       const pauseDuration = Date.now() - currentTestPauseTime;
       testPausedDuration += pauseDuration;
 
-      pauseResumeBtn.textContent = '暂停记录';
-      pauseResumeBtn.className = 'btn primary'; 
+      setButtonState(pauseResumeBtn, '暂停记录', 'i-pause', 'btn secondary');
 
       testTimerInterval = setInterval(updateTimer, 1000);
 
@@ -3601,33 +4237,17 @@
       const minutes = Math.floor(elapsedSeconds / 60);
       const seconds = elapsedSeconds % 60;
       if (testTimeMinSpan) testTimeMinSpan.textContent = minutes;
-      if (testTimeSecSpan) testTimeSecSpan.textContent = seconds;
+      if (testTimeSecSpan) testTimeSecSpan.textContent = String(seconds).padStart(2, '0');
     }
 
     // 添加记录到表格
     function addRecordToTable(record) {
       const tbody = document.querySelector('.fixed-table tbody');
       if (!tbody) return;
-
-      // 检查是否只有一行且全是 --
-      const rows = tbody.querySelectorAll('tr');
-      if (rows.length === 1) {
-        const firstRowCells = rows[0].querySelectorAll('td');
-        let isEmptyRow = true;
-        firstRowCells.forEach(cell => {
-          if (cell.textContent !== '--') {
-            isEmptyRow = false;
-          }
-        });
-        // 如果是空行，则删除
-        if (isEmptyRow) {
-          rows[0].remove();
-        }
-      }
+      tbody.querySelector('.empty-row')?.remove();
 
       const startTimeStr = new Date(record.startTime).toLocaleTimeString();
       const endTimeStr = new Date(record.endTime).toLocaleTimeString();
-
       let speedClass = 'speed-medium';
       const avg = parseFloat(record.AvgTime);
       if (avg < 20) speedClass = 'speed-fast';
@@ -3637,62 +4257,86 @@
       row.innerHTML = `
         <td>${startTimeStr}</td>
         <td>${endTimeStr}</td>
-        <td>${record.spendTime}</td>
+        <td><strong>${record.spendTime}</strong></td>
         <td>${record.account}</td>
         <td>${record.glanceNum}</td>
-        <td class="${speedClass}">${record.AvgTime}</td>
+        <td><span class="speed-badge ${speedClass}">${record.AvgTime}</span></td>
       `;
       tbody.appendChild(row);
     }
 
-    // 更新显示
-    function updateDisplay() {
-      const stats = document.querySelectorAll('.stats');
-      
-      if (!currentUser) {
-        if (stats.length >= 7) {
-          stats[0].innerHTML = '👥 姓名：<span>--</span>';
-          stats[1].innerHTML = '🏷️ 类别：<span>--</span>';
-          stats[2].innerHTML = '📊 账号：<span>--</span> 个';
-          stats[3].innerHTML = '⏰ 总时长：<span>--</span> 分钟';
-          stats[4].innerHTML = '📊 总浏览：<span>--</span> 条';
-          stats[5].innerHTML = '⏱️ 总平均：<span>--</span> 秒';
-          stats[6].innerHTML = '📱 应用：<span>--</span>';
-        }
+    const statAnimationFrames = new WeakMap();
+
+    function setStatNumber(id, value, digits = 0) {
+      const element = document.getElementById(id);
+      if (!element) return;
+      const activeFrame = statAnimationFrames.get(element);
+      if (activeFrame) cancelAnimationFrame(activeFrame);
+      if (value === '--') {
+        element.textContent = '--';
         return;
       }
 
-      if (stats.length >= 7) {
-        stats[0].innerHTML = '👥 姓名：<span>' + currentUser.name + '</span>';
-        stats[1].innerHTML = '🏷️ 类别：<span>' + currentUser.type + '</span>';
-        stats[2].innerHTML = '📊 账号：<span>' + currentUser.record.length + '</span> 个';
-        stats[3].innerHTML = '⏰ 总时长：<span>' + Math.floor(currentUser.totalTime / 60) + '</span> 分钟';
-        stats[4].innerHTML = '📊 总浏览：<span>' + currentUser.totalViews + '</span> 条';
-        stats[5].innerHTML = '⏱️ 总平均：<span>' + currentUser.totalAvg + '</span> 秒';
-        // 新增：更新App显示 (stats[6] 是新添加的元素)
-        stats[6].innerHTML = '📱 应用：<span>' + currentUser.app + '</span>';
+      const end = Number(value) || 0;
+      const displayed = Number.parseFloat(element.textContent);
+      const start = Number.isFinite(displayed) ? displayed : 0;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion || start === end) {
+        element.textContent = end.toFixed(digits);
+        return;
       }
+
+      const startedAt = performance.now();
+      const duration = 520;
+      const tick = (now) => {
+        const progress = Math.min((now - startedAt) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = (start + (end - start) * eased).toFixed(digits);
+        if (progress < 1) {
+          statAnimationFrames.set(element, requestAnimationFrame(tick));
+        } else {
+          statAnimationFrames.delete(element);
+        }
+      };
+      statAnimationFrames.set(element, requestAnimationFrame(tick));
     }
 
-    // 清空表格 - 显示 --
+    // 更新固定统计节点，保留图标并避免拼接 HTML
+    function updateDisplay() {
+      const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = String(value);
+      };
+      const records = currentUser && Array.isArray(currentUser.record) ? currentUser.record : [];
+      const totalTime = currentUser ? Number(currentUser.totalTime) || 0 : 0;
+      const totalViews = currentUser ? Number(currentUser.totalViews) || 0 : 0;
+      const totalAvg = currentUser ? currentUser.totalAvg ?? '0' : '0';
+
+      setText('stat-name', currentUser?.name || '--');
+      setText('stat-type', currentUser?.type || '--');
+      setText('stat-app', currentUser?.app || '--');
+      setStatNumber('stat-accounts', currentUser ? records.length : '--');
+      setStatNumber('stat-total-time', currentUser ? Math.floor(totalTime / 60) : '--');
+      setStatNumber('stat-total-views', currentUser ? totalViews : '--');
+      setStatNumber('stat-total-avg', currentUser ? totalAvg : '--', String(totalAvg).includes('.') ? 1 : 0);
+      setText('record-count', `共 ${records.length} 轮记录`);
+    }
+
+    // 清空表格并展示完整空状态
     function clearTable() {
       const tbody = document.querySelector('.fixed-table tbody');
-      if (tbody) {
-        // 清空原有内容
-        tbody.innerHTML = '';
-        
-        // 添加一行显示 --
-        const emptyRow = document.createElement('tr');
-        emptyRow.innerHTML = `
-          <td>--</td>
-          <td>--</td>
-          <td>--</td>
-          <td>--</td>
-          <td>--</td>
-          <td class="speed-fast">--</td>
-        `;
-        tbody.appendChild(emptyRow);
-      }
+      if (!tbody) return;
+      tbody.innerHTML = `
+        <tr class="empty-row">
+          <td colspan="6">
+            <div class="table-empty">
+              <svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>
+              <strong>暂无测试记录</strong>
+              <span>完成一轮记录后将在此显示</span>
+            </div>
+          </td>
+        </tr>
+      `;
     }
 
     // 重置状态
@@ -3708,14 +4352,8 @@
 
     // 重置按钮
     function resetButtons() {
-      if (startEndBtn) {
-        startEndBtn.textContent = '开始记录';
-        startEndBtn.className = 'btn success';
-      }
-      if (pauseResumeBtn) {
-        pauseResumeBtn.textContent = '暂停记录';
-        pauseResumeBtn.className = 'btn primary';
-      }
+      setButtonState(startEndBtn, '开始记录', 'i-play', 'btn primary');
+      setButtonState(pauseResumeBtn, '暂停记录', 'i-pause', 'btn secondary');
     }
 
     // 加载初始数据并自动填充表单
@@ -3813,6 +4451,9 @@
 
       ToastManager?.success('导出成功', '完成');
     }
+
+    // 所有渲染辅助函数就绪后再恢复本地记录
+    loadInitialData();
   }
 
   if (document.readyState === 'loading') {
@@ -3824,30 +4465,54 @@
 </script>
 
 <script>
-  /* ================================================================
-     THEME SWITCHING
-     ================================================================ */
+  /* Theme preferences */
   (function() {
     const STORAGE_KEY = "app-theme";
     const dots = document.querySelectorAll(".theme-dot");
 
     function applyTheme(name) {
-      document.body.setAttribute("data-theme", name || "tech");
-      dots.forEach(d => d.classList.toggle("active", d.dataset.theme === name));
+      const themeName = name || "tech";
+      document.body.setAttribute("data-theme", themeName);
+      dots.forEach((dot) => {
+        const isActive = dot.dataset.theme === themeName;
+        dot.classList.toggle("active", isActive);
+        dot.setAttribute("aria-pressed", String(isActive));
+      });
     }
 
-    // 读取保存的主题，默认纯白
     const saved = localStorage.getItem(STORAGE_KEY);
     const validThemes = ["warm", "tech", "anime"];
-    const theme = validThemes.includes(saved) ? saved : "tech";
-    applyTheme(theme);
+    applyTheme(validThemes.includes(saved) ? saved : "tech");
 
-    dots.forEach(dot => {
+    dots.forEach((dot) => {
       dot.addEventListener("click", () => {
-        const name = dot.dataset.theme;
-        applyTheme(name);
-        localStorage.setItem(STORAGE_KEY, name);
+        applyTheme(dot.dataset.theme);
+        localStorage.setItem(STORAGE_KEY, dot.dataset.theme);
       });
+    });
+  })();
+
+  /* Subtle scroll reveal with a no-JS and reduced-motion fallback */
+  (function() {
+    const elements = Array.from(document.querySelectorAll(".reveal"));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      elements.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+
+    document.body.classList.add("motion-ready");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
+
+    elements.forEach((element, index) => {
+      element.style.setProperty("--reveal-delay", `${Math.min(index * 70, 210)}ms`);
+      observer.observe(element);
     });
   })();
 </script>
