@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name          消费券复核按钮
 // @namespace     http://tampermonkey.net/
-// @version       1.0.2
+// @version       1.0.3
 // @description   消费券复核驳回按钮
 // @author        LCJ
 // @match         https://*.pos-admin.vip.vip.com/*
@@ -61,7 +61,7 @@
             containerClass: 'price-tool-container price-error-tool-container',
             buttons: [
                 { text: '系统抓价无误', content: '系统抓价无误', type: 'normal' },
-                { text: '价高外网', content: '内网仍价高外网，外网不计算消费券全人群价XXX元', type: 'normal' }
+                { text: '价高外网', content: '前端全人群价xx元，叠加消费券后唯品仍然价高。', type: 'normal' }
             ]
         },
         sameProductDiffSpec: {
