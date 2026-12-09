@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name          消费券复核按钮
 // @namespace     http://tampermonkey.net/
-// @version       1.0.3
-// @description   消费券复核驳回按钮
+// @version       1.1.0
+// @description   消费券复核驳回按钮（运营页+标注页，点击驳回生成话术）
 // @author        LCJ
 // @match         https://*.pos-admin.vip.vip.com/*
 // @grant         GM_addStyle
@@ -57,6 +57,7 @@
     // 分类话术配置
     const toolConfigs = {
         priceError: {
+            matchText: '外网价错误',
             title: '外网价错误',
             containerClass: 'price-tool-container price-error-tool-container',
             buttons: [
@@ -65,6 +66,7 @@
             ]
         },
         sameProductDiffSpec: {
+            matchText: '同款不同规格',
             title: '同款不同规格',
             containerClass: 'price-tool-container spec-diff-tool-container',
             buttons: [
@@ -74,6 +76,7 @@
             ]
         },
         nonSameProduct: {
+            matchText: '非同款商品',
             title: '非同款商品',
             containerClass: 'price-tool-container non-same-tool-container',
             buttons: [
@@ -83,28 +86,27 @@
         }
     };
 
-    // 文本 -> 分类 key 的映射
-    const reasonMap = {
-        '外网价错误': 'priceError',
-        '同款不同规格': 'sameProductDiffSpec',
-        '非同款商品': 'nonSameProduct'
-    };
+    // 当前场景文本（用于弹窗出现后生成按钮）
+    let currentSceneText = '';
 
-    // 各界面文本判断框选择器（按顺序尝试，取第一个有文本的）
-    const REASON_SELECTORS = [
-        '.es-form-object:nth-child(5) .el-select__tags',
-        '.es-form-object:nth-child(7) .el-select__tags'
-    ];
-
-    // 读取第一个标签文本（多个文本以第一个为准）
-    function getSelectedReason() {
-        for (const sel of REASON_SELECTORS) {
-            const tags = document.querySelector(sel);
-            const firstTag = tags && tags.querySelector('.el-tag');
-            const text = firstTag ? firstTag.textContent.replace(/[×✕✗]/g, '').trim() : '';
-            if (text) return text;
+    // 从表格行里提取"理由"文本
+    // 兼容两种页面：
+    //   运营页 consumerCouponAudit      —— "申诉理由：外网价错误"
+    //   标注页 consumerCouponOutsourcing —— "标注类型：外网价错误"
+    function extractReasonText(row) {
+        const els = row.querySelectorAll('div, span, label, p');
+        let best = '';
+        for (const el of els) {
+            const t = (el.textContent || '').trim();
+            const m = t.match(/^(?:申诉理由|标注类型|申诉类型|申诉原因)\s*[:：]\s*(.+)$/);
+            if (m) {
+                const val = m[1].trim();
+                if (val && !val.includes('申诉内容') && (best === '' || val.length < best.length)) {
+                    best = val;
+                }
+            }
         }
-        return '';
+        return best;
     }
 
     // 创建单个按钮
@@ -115,7 +117,20 @@
         btn.title = btnConfig.content;
 
         btn.addEventListener('click', () => {
-            const textarea = document.querySelector('.el-form-item__content .el-textarea__inner');
+            let textarea = null;
+            // 优先找"驳回原因"对应的文本框（标注页有多个 textarea）
+            const formItems = document.querySelectorAll('.el-form-item');
+            for (const fi of formItems) {
+                const label = fi.querySelector('.el-form-item__label');
+                if (label && (label.textContent || '').includes('驳回原因')) {
+                    textarea = fi.querySelector('.el-textarea__inner, textarea');
+                    if (textarea) break;
+                }
+            }
+            // 兜底：退回原来的通用选择
+            if (!textarea) {
+                textarea = document.querySelector('.el-form-item__content .el-textarea__inner');
+            }
             if (textarea) {
                 textarea.value = btnConfig.content;
                 textarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -128,50 +143,21 @@
         return btn;
     }
 
-    // 上次渲染的分类 key（用于跳过重复渲染）
-    let lastRenderedKey = null;
-    // 上次弹窗是否可见（用于检测弹窗重新打开）
-    let lastDialogVisible = false;
-
-    // 核心渲染逻辑
-    function addToolToDialog() {
+    // 根据场景文本渲染按钮到弹窗
+    function renderButtonsByScene(sceneText) {
         const body = document.querySelector('div.el-dialog__body');
-        if (!body) {
-            lastDialogVisible = false;
-            lastRenderedKey = null;
-            return;
-        }
-
+        if (!body) return;
         // 判断弹窗是否可见
         const wrapper = body.closest('.el-dialog__wrapper') || body.closest('.el-dialog');
         const visible = !((wrapper && wrapper.style.display === 'none') || body.offsetParent === null);
+        if (!visible) return;
 
-        if (!visible) {
-            lastDialogVisible = false;
-            lastRenderedKey = null;
-            return;
-        }
-
-        // 弹窗从关闭→打开，强制重新渲染一次
-        if (!lastDialogVisible) {
-            lastDialogVisible = true;
-            lastRenderedKey = null;
-        }
-
-        const reason = getSelectedReason();
-        const configKey = reasonMap[reason];
-
-        // 类型没变且已渲染过 → 跳过，避免每秒重复增删 DOM
-        if (configKey === lastRenderedKey) return;
-
-        // 移除旧容器
         body.querySelectorAll('.price-tool-container').forEach(container => container.remove());
-        lastRenderedKey = configKey;
-        if (!configKey) return;
 
+        const configKey = Object.keys(toolConfigs).find(key => toolConfigs[key].matchText === sceneText.trim());
+        if (!configKey) return;
         const activeConfig = toolConfigs[configKey];
 
-        // 创建容器
         const container = document.createElement('div');
         container.className = activeConfig.containerClass;
 
@@ -185,13 +171,43 @@
         activeConfig.buttons.forEach(btnConfig => buttonGroup.appendChild(createButton(btnConfig)));
         container.appendChild(buttonGroup);
 
-        // 插入到对话框
         body.prepend(container);
+    }
+
+    // 监听"驳回"按钮点击
+    function listenRejectButtonClick() {
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.el-button');
+            if (!btn) return;
+            const btnText = (btn.textContent || '').trim();
+            if (btnText !== '驳回') return;
+
+            // 找到按钮所在行
+            const row = btn.closest('tr.el-table__row');
+            if (!row) return;
+            const siblings = row.parentElement.querySelectorAll('tr.el-table__row');
+            const index = Array.from(siblings).indexOf(row);
+            if (index < 0) return;
+
+            // 用相同索引，去主体区域找同一行（兼容固定列/主体两种布局）
+            const bodyRows = document.querySelectorAll('.el-table__body-wrapper .el-table__row');
+            const bodyRow = bodyRows[index];
+            if (!bodyRow) return;
+
+            // 读取理由
+            const sceneText = extractReasonText(bodyRow);
+            if (!sceneText) return;
+
+            currentSceneText = sceneText;
+            renderButtonsByScene(sceneText);
+        });
     }
 
     // 初始化
     function init() {
-        setInterval(addToolToDialog, 1000);
+        listenRejectButtonClick();
+        // 弹窗是异步弹出的，轮询兜底：弹窗出现后补渲染
+        setInterval(() => { currentSceneText && renderButtonsByScene(currentSceneText); }, 500);
     }
 
     // 启动脚本
