@@ -1,13 +1,15 @@
 // ==UserScript==
 // @name         文档链接二维码生成器
 // @namespace    Violentmonkey Scripts
-// @version      2.2
-// @description  文档页复制链接后自动生成二维码，支持自动模式（优先原始链接，失败自动切换优化链接），支持天猫国际、京东、拼多多、得物链接优化，二维码图片可拖动+临时消失开关+自定义位置
+// @version      2.3
+// @description  文档页复制链接后自动生成二维码，支持自动模式（优先原始链接，失败自动切换优化链接），支持天猫国际、京东、拼多多、得物链接优化，二维码图片可拖动+临时消失开关+自定义位置，支持油猴菜单开关与设置面板
 // @author       LCJ
 // @match        https://*.corp.vipshop.com/*
 // @grant        GM_addStyle
 // @grant        GM_setValue
 // @grant        GM_getValue
+// @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
 // @require      https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js
 // @icon         https://img.alicdn.com/imgextra/i3/O1CN01CkZbKp27arsx4ktdK_!!6000000007814-2-tps-96-96.png
 // @downloadURL  https://14111403448.github.io/demo-test-xyz/doceqr.user.js
@@ -29,6 +31,9 @@
     let modalOffsetX = 0;
     let modalOffsetY = 0;
     let isMouseCheckRunning = false;
+    let menuToggleCommandId = null;
+    let menuSettingsCommandId = null;
+    let menuCommandsRegistered = false;
 
     const BASE_SIZE = 200;
     const JUDGE_RANGE_SCALE = 1.2;
@@ -45,11 +50,11 @@
         DEFAULT_CONFIG: {
             size: 100,
             position: 'rightBottom',
-            linkMode: 'original',
+            linkMode: 'auto',
             enableQrImageDrag: false,
             enableHoverHide: false,
             enableQrCode: true,
-            enableDoubleClickZoom: false
+            enableDoubleClickZoom: true
         },
 
         getBaseConfig() {
@@ -288,7 +293,7 @@
         }
         .vip-qr-gear:hover {
             opacity: 1;
-            background: #0066cc;
+            background: #2563eb;
         }
         .vip-qr-gear-icon {
             width: 12px;
@@ -302,81 +307,225 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
             z-index: 10000;
-            width: 300px;
-            cursor: move;
+            width: 360px;
+            max-width: calc(100vw - 32px);
+            max-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            color: #1f2937;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            animation: vip-qr-modal-in 0.18s ease-out;
         }
-        .vip-qr-settings-modal .vip-qr-settings-group,
-        .vip-qr-settings-modal .vip-qr-settings-actions,
-        .vip-qr-settings-modal input,
-        .vip-qr-settings-modal button {
-            cursor: default;
+        .vip-qr-settings-modal *,
+        .vip-qr-settings-modal *::before,
+        .vip-qr-settings-modal *::after {
+            box-sizing: border-box;
+        }
+        .vip-qr-settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+            border-bottom: 1px solid #eef2f7;
+            cursor: move;
+            user-select: none;
+        }
+        .vip-qr-settings-modal.dragging .vip-qr-settings-header {
+            cursor: grabbing;
         }
         .vip-qr-settings-title {
-            margin: 0 0 15px 0;
+            margin: 0;
             font-size: 16px;
-            color: #333;
-            text-align: center;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+        .vip-qr-settings-close {
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.15s, color 0.15s;
+        }
+        .vip-qr-settings-close:hover {
+            background: #eef2f7;
+            color: #475569;
+        }
+        .vip-qr-settings-close::before,
+        .vip-qr-settings-close::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 13px;
+            height: 2px;
+            border-radius: 1px;
+            background: currentColor;
+        }
+        .vip-qr-settings-close::before {
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+        .vip-qr-settings-close::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+        }
+        .vip-qr-settings-body {
+            padding: 16px 20px 4px;
+            overflow-y: auto;
         }
         .vip-qr-settings-group {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
         .vip-qr-settings-label {
             display: block;
             margin-bottom: 8px;
-            font-size: 14px;
-            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #64748b;
         }
         .vip-qr-settings-options {
             display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 4px;
+            padding: 4px;
+            background: #f1f5f9;
+            border-radius: 10px;
         }
         .vip-qr-settings-option {
-            padding: 4px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            cursor: pointer;
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
             font-size: 13px;
-            transition: all 0.2s;
+            text-align: center;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: all 0.16s ease;
+        }
+        .vip-qr-settings-option:hover {
+            color: #334155;
         }
         .vip-qr-settings-option.active {
-            background: #0066cc;
-            color: white;
-            border-color: #0066cc;
+            background: #fff;
+            color: #2563eb;
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+        }
+        .vip-qr-switch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .vip-qr-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1px solid #eef2f7;
+            border-radius: 10px;
+            background: #fbfdff;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .vip-qr-switch-row:hover {
+            border-color: #dbe7f5;
+            background: #f8fbff;
+        }
+        .vip-qr-switch-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .vip-qr-switch-title {
+            font-size: 13px;
+            color: #1f2937;
+            line-height: 1.4;
+        }
+        .vip-qr-switch-desc {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
         }
         .vip-qr-settings-actions {
             display: flex;
-            justify-content: center;
             gap: 10px;
-            margin-top: 20px;
+            padding: 14px 20px 18px;
+            border-top: 1px solid #eef2f7;
+            background: #fff;
         }
         .vip-qr-settings-btn {
-            padding: 6px 16px;
-            border-radius: 4px;
+            flex: 1;
+            padding: 9px 16px;
+            border-radius: 10px;
             border: none;
             cursor: pointer;
             font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.15s ease;
         }
         .vip-qr-settings-save {
-            background: #0066cc;
-            color: white;
+            background: #2563eb;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+        .vip-qr-settings-save:hover {
+            background: #1d4ed8;
+        }
+        .vip-qr-settings-save:active {
+            transform: translateY(1px);
         }
         .vip-qr-settings-cancel {
-            background: #f5f5f5;
-            color: #666;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .vip-qr-settings-cancel:hover {
+            background: #e2e8f0;
+        }
+        @keyframes vip-qr-modal-in {
+            from { opacity: 0; transform: translate(-50%, -47%) scale(0.96); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
         .vip-qr-preview {
             position: fixed;
-            border: 2px dashed #0066cc;
-            background: rgba(0,102,204,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #3b82f6;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.06);
             z-index: 9998;
             cursor: move;
             transition: width 0.2s, height 0.2s;
+            box-sizing: border-box;
+        }
+        .vip-qr-preview-label {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #3b82f6;
+            user-select: none;
+            pointer-events: none;
+        }
+        html.vip-qr-dragging,
+        html.vip-qr-dragging * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            cursor: grabbing !important;
         }
         .vip-qr-mask {
             position: fixed;
@@ -384,47 +533,56 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(2px);
             z-index: 9997;
             pointer-events: auto;
             cursor: pointer;
+            animation: vip-qr-fade-in 0.18s ease-out;
+        }
+        @keyframes vip-qr-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         .vip-qr-switch {
             display: flex;
             align-items: center;
-            gap: 8px;
+            flex: 0 0 auto;
         }
         .vip-qr-switch input {
-            width: 40px;
-            height: 20px;
+            width: 38px;
+            height: 22px;
+            margin: 0;
             appearance: none;
-            border-radius: 10px;
-            background: #eee;
+            -webkit-appearance: none;
+            border: none;
+            border-radius: 11px;
+            background: #dbe2ea;
             position: relative;
             outline: none;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s ease;
         }
         .vip-qr-switch input:checked {
-            background: #0066cc;
+            background: #2563eb;
         }
-        .vip-qr-switch input:before {
+        .vip-qr-switch input::before {
             content: '';
             position: absolute;
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             top: 2px;
             left: 2px;
-            background: white;
-            transition: left 0.2s;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+            transition: left 0.2s ease;
         }
-        .vip-qr-switch input:checked:before {
-            left: 22px;
+        .vip-qr-switch input:checked::before {
+            left: 18px;
         }
-        .vip-qr-switch span {
-            font-size: 13px;
-            color: #666;
+        .vip-qr-switch input:focus-visible {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
         }
         .vip-qr-zoomed-container {
             position: fixed;
@@ -437,43 +595,58 @@
             border-radius: 8px;
             box-shadow: 0 4px 30px rgba(0,0,0,0.2);
         }
-        .vip-qr-only-gear {
-            position: fixed;
-            z-index: 9999;
-            left: 50%;
-            bottom: 25px;
-            transform: translateX(-50%);
-        }
         .vip-qr-code img, .vip-qr-code canvas {
             cursor: grab;
         }
         .vip-qr-code img:active, .vip-qr-code canvas:active {
             cursor: grabbing;
         }
-        .vip-qr-error {
+        .vip-qr-toast {
             position: fixed;
-            top: 20px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: #ff4444;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 4px;
-            z-index: 10002;
+            transform: translate(-50%, -8px);
+            padding: 9px 18px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #fff;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+            z-index: 10003;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+        .vip-qr-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+        .vip-qr-toast.vip-qr-toast-error {
+            background: rgba(220, 38, 38, 0.94);
         }
     `);
+
+    // 轻提示
+    function showToast(message, isError) {
+        document.querySelectorAll('.vip-qr-toast').forEach(el => el.remove());
+        const toast = document.createElement('div');
+        toast.className = `vip-qr-toast${isError ? ' vip-qr-toast-error' : ''}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 200);
+        }, 1800);
+    }
 
     // 统一错误处理
     function handleError(error, context) {
         console.error(`[文档二维码生成器] ${context}`, error);
         
         if (context.includes('生成失败')) {
-            const errorMsg = document.createElement('div');
-            errorMsg.className = 'vip-qr-error';
-            errorMsg.textContent = '二维码生成失败，请重试';
-            document.body.appendChild(errorMsg);
-            
-            setTimeout(() => errorMsg.remove(), 3000);
+            showToast('二维码生成失败，请重试', true);
         }
     }
 
@@ -491,18 +664,16 @@
         container.style.bottom = 'auto';
         container.style.transform = 'translate(0, 0)';
 
-        if (!container.classList.contains('vip-qr-only-gear')) {
-            if (config.position === 'leftBottom') {
-                container.style.left = `${margin}px`;
-                container.style.bottom = `${margin}px`;
-            } else if (config.position === 'rightBottom') {
-                container.style.right = `${margin}px`;
-                container.style.bottom = `${margin}px`;
-            } else if (config.position === 'custom') {
-                const customPos = ConfigModule.getCustomPos();
-                container.style.left = `${customPos.left}px`;
-                container.style.top = `${customPos.top}px`;
-            }
+        if (config.position === 'leftBottom') {
+            container.style.left = `${margin}px`;
+            container.style.bottom = `${margin}px`;
+        } else if (config.position === 'rightBottom') {
+            container.style.right = `${margin}px`;
+            container.style.bottom = `${margin}px`;
+        } else if (config.position === 'custom') {
+            const customPos = ConfigModule.getCustomPos();
+            container.style.left = `${customPos.left}px`;
+            container.style.top = `${customPos.top}px`;
         }
     }
 
@@ -575,26 +746,80 @@
         e.preventDefault();
     }
 
-    function showOnlyGearButton() {
-        if (qrContainer) qrContainer.remove();
+    function closeSettingsModalUI() {
+        document.querySelectorAll('.vip-qr-settings-modal, .vip-qr-preview').forEach(el => el.remove());
+        document.querySelectorAll('.vip-qr-mask').forEach(el => el.remove());
+        document.documentElement.classList.remove('vip-qr-dragging');
+        isSettingOpen = false;
+    }
 
-        qrContainer = document.createElement('div');
-        qrContainer.className = 'vip-qr-container vip-qr-only-gear';
-        qrContainer.innerHTML = `
-            <div class="vip-qr-gear"><div class="vip-qr-gear-icon"></div></div>
-        `;
-        document.body.appendChild(qrContainer);
+    function restoreQrAfterModalClose() {
+        if (!ConfigModule.getBaseConfig().enableQrCode) return;
+        if (currentOriginalUrl) {
+            createQRContainer(currentOriginalUrl);
+        }
+    }
 
-        qrContainer.style.left = '50%';
-        qrContainer.style.bottom = '25px';
-        qrContainer.style.transform = 'translateX(-50%)';
-        qrContainer.style.top = 'auto';
-        qrContainer.style.right = 'auto';
+    function cleanupFeatureUI() {
+        clearAllTimers();
+        isAltPressed = false;
+        isDraggingModal = false;
+        if (zoomedQrContainer) {
+            zoomedQrContainer.remove();
+            zoomedQrContainer = null;
+        }
+        if (qrContainer) {
+            qrContainer.remove();
+            qrContainer = null;
+        }
+        closeSettingsModalUI();
+        document.querySelectorAll('.vip-qr-container, .vip-qr-zoomed-container, .vip-qr-mask').forEach(el => el.remove());
+        currentOriginalUrl = '';
+    }
 
-        qrContainer.querySelector('.vip-qr-gear').addEventListener('click', () => {
-            clearAllTimers();
-            createSettingsModal();
-        });
+    function updateMenuCommands() {
+        const enabled = ConfigModule.getBaseConfig().enableQrCode;
+        const canUnregister = typeof GM_unregisterMenuCommand === 'function';
+
+        if (!canUnregister && menuCommandsRegistered) return;
+
+        if (canUnregister) {
+            if (menuToggleCommandId != null) {
+                GM_unregisterMenuCommand(menuToggleCommandId);
+                menuToggleCommandId = null;
+            }
+            if (menuSettingsCommandId != null) {
+                GM_unregisterMenuCommand(menuSettingsCommandId);
+                menuSettingsCommandId = null;
+            }
+        }
+        menuCommandsRegistered = true;
+
+        // 菜单顺序：开关在前，设置在后
+        const toggleLabel = canUnregister
+            ? (enabled ? '二维码功能：已启用（点击停用）' : '二维码功能：已停用（点击启用）')
+            : '切换二维码功能开关';
+        menuToggleCommandId = GM_registerMenuCommand(toggleLabel, toggleFeatureEnabled);
+        menuSettingsCommandId = GM_registerMenuCommand('打开设置面板', openSettingsFromMenu);
+    }
+
+    function toggleFeatureEnabled() {
+        const config = ConfigModule.getBaseConfig();
+        const nextEnabled = !config.enableQrCode;
+        config.enableQrCode = nextEnabled;
+        ConfigModule.saveBaseConfig(config);
+
+        if (!nextEnabled) {
+            cleanupFeatureUI();
+        }
+        updateMenuCommands();
+        showToast(nextEnabled ? '二维码功能已启用' : '二维码功能已停用');
+    }
+
+    function openSettingsFromMenu() {
+        if (isSettingOpen) return;
+        clearAllTimers();
+        createSettingsModal();
     }
 
     function zoomQrCode(url) {
@@ -633,7 +858,7 @@
             handleError(e, '放大二维码生成失败');
         }
 
-        if (qrContainer && !qrContainer.classList.contains('vip-qr-only-gear')) {
+        if (qrContainer) {
             qrContainer.style.display = 'none';
         }
 
@@ -641,7 +866,7 @@
             zoomedQrContainer.remove();
             mask.remove();
             zoomedQrContainer = null;
-            if (qrContainer && !qrContainer.classList.contains('vip-qr-only-gear')) {
+            if (qrContainer) {
                 qrContainer.style.display = '';
             }
         };
@@ -652,10 +877,7 @@
 
     function createQRContainer(originalUrl) {
         const config = ConfigModule.getBaseConfig();
-        if (!config.enableQrCode) {
-            showOnlyGearButton();
-            return;
-        }
+        if (!config.enableQrCode) return;
 
         currentOriginalUrl = originalUrl;
         clearAllTimers();
@@ -737,10 +959,8 @@
 
     // 事件委托管理鼠标事件
     function setupGlobalEventListeners() {
-        let isDraggingQr = false;
         let qrOffsetX = 0;
         let qrOffsetY = 0;
-        let qrElement = null;
         let previewElement = null;
         
         document.addEventListener('mousedown', (e) => {
@@ -755,27 +975,34 @@
                 e.preventDefault();
             }
             
-            // 处理模态框拖拽
-            const modal = e.target.closest('.vip-qr-settings-modal');
-            if (modal) {
-                const modalRect = modal.getBoundingClientRect();
-                modalOffsetX = e.clientX - modalRect.left;
-                modalOffsetY = e.clientY - modalRect.top;
-                modal.style.transform = 'none';
-                modal.style.left = `${modalRect.left}px`;
-                modal.style.top = `${modalRect.top}px`;
-                isDraggingModal = true;
-                modal.style.cursor = 'grabbing';
+            // 处理模态框拖拽（仅标题栏可拖拽）
+            const modalHeader = e.target.closest('.vip-qr-settings-header');
+            if (modalHeader && !e.target.closest('.vip-qr-settings-close')) {
+                const modal = modalHeader.closest('.vip-qr-settings-modal');
+                if (modal) {
+                    e.preventDefault();
+                    const modalRect = modal.getBoundingClientRect();
+                    modalOffsetX = e.clientX - modalRect.left;
+                    modalOffsetY = e.clientY - modalRect.top;
+                    modal.style.transform = 'none';
+                    modal.style.left = `${modalRect.left}px`;
+                    modal.style.top = `${modalRect.top}px`;
+                    modal.classList.add('dragging');
+                    isDraggingModal = true;
+                    document.documentElement.classList.add('vip-qr-dragging');
+                }
             }
             
             // 处理预览框拖拽
             const preview = e.target.closest('.vip-qr-preview');
             if (preview) {
+                e.preventDefault();
                 previewElement = preview;
                 const rect = preview.getBoundingClientRect();
                 qrOffsetX = e.clientX - rect.left;
                 qrOffsetY = e.clientY - rect.top;
                 preview.style.cursor = 'grabbing';
+                document.documentElement.classList.add('vip-qr-dragging');
             }
         });
         
@@ -805,21 +1032,19 @@
         });
         
         document.addEventListener('mouseup', () => {
-            isDraggingQr = false;
-            qrElement = null;
-            
             if (isDraggingModal) {
                 isDraggingModal = false;
                 const modal = document.querySelector('.vip-qr-settings-modal');
                 if (modal) {
-                    modal.style.cursor = 'move';
+                    modal.classList.remove('dragging');
                 }
             }
             
             if (previewElement) {
-                previewElement.style.cursor = 'move';
+                previewElement.style.cursor = '';
                 previewElement = null;
             }
+            document.documentElement.classList.remove('vip-qr-dragging');
         });
     }
 
@@ -830,38 +1055,34 @@
             if (e.altKey && e.key.toLowerCase() === 'p') {
                 e.preventDefault();
                 if (isSettingOpen) return;
+                if (!ConfigModule.getBaseConfig().enableQrCode) {
+                    showToast('二维码功能已停用，请从油猴菜单启用');
+                    return;
+                }
                 clearAllTimers();
                 createSettingsModal();
             }
             
             // Esc 关闭所有弹窗和二维码
             if (e.key === 'Escape') {
-                let closedSomething = false;
-                
                 if (zoomedQrContainer) {
                     zoomedQrContainer.remove();
                     zoomedQrContainer = null;
                     document.querySelector('.vip-qr-mask')?.remove();
                     // 恢复原二维码容器的显示
-                    if (qrContainer && !qrContainer.classList.contains('vip-qr-only-gear')) {
+                    if (qrContainer) {
                         qrContainer.style.display = '';
                     }
-                    closedSomething = true;
+                    return;
                 }
                 
-                if (!closedSomething && isSettingOpen) {
-                    document.querySelector('.vip-qr-settings-modal')?.remove();
-                    document.querySelector('.vip-qr-preview')?.remove();
-                    document.querySelector('.vip-qr-mask')?.remove();
-                    isSettingOpen = false;
-                    
-                    if (currentOriginalUrl && ConfigModule.getBaseConfig().enableQrCode) {
-                        createQRContainer(currentOriginalUrl);
-                    } else if (!ConfigModule.getBaseConfig().enableQrCode) {
-                        showOnlyGearButton();
-                    }
-                } else if (!closedSomething && qrContainer) {
-                    // 如果不是设置界面，直接关闭二维码容器
+                if (isSettingOpen) {
+                    closeSettingsModalUI();
+                    restoreQrAfterModalClose();
+                    return;
+                }
+                
+                if (qrContainer) {
                     clearAllTimers();
                     qrContainer.remove();
                     qrContainer = null;
@@ -892,6 +1113,7 @@
 
         preview.style.width = `${size}px`;
         preview.style.height = `${size}px`;
+        preview.innerHTML = '<span class="vip-qr-preview-label">预览</span>';
         if (position === 'leftBottom') {
             preview.style.left = `${margin}px`;
             preview.style.bottom = `${margin}px`;
@@ -909,16 +1131,15 @@
     }
 
     function createSettingsModal() {
-        isSettingOpen = true;
+        closeSettingsModalUI();
         clearAllTimers();
         if (qrContainer) { qrContainer.remove(); qrContainer = null; }
-        document.querySelector('.vip-qr-settings-modal')?.remove();
-        document.querySelector('.vip-qr-preview')?.remove();
-        document.querySelector('.vip-qr-mask')?.remove();
+        document.querySelectorAll('.vip-qr-container, .vip-qr-zoomed-container').forEach(el => el.remove());
         if (zoomedQrContainer) {
             zoomedQrContainer.remove();
             zoomedQrContainer = null;
         }
+        isSettingOpen = true;
 
         const fragment = document.createDocumentFragment();
         
@@ -930,56 +1151,82 @@
         const modal = document.createElement('div');
         modal.className = 'vip-qr-settings-modal';
         modal.innerHTML = `
-            <h3 class="vip-qr-settings-title">二维码设置</h3>
-            <div class="vip-qr-settings-group">
-                <label class="vip-qr-settings-label">功能总开关</label>
-                <div class="vip-qr-switch">
-                    <input type="checkbox" id="enableQrCodeSwitch" ${config.enableQrCode ? 'checked' : ''}>
-                    <span>二维码生成开关</span>
-                </div>
+            <div class="vip-qr-settings-header">
+                <h3 class="vip-qr-settings-title">二维码设置</h3>
+                <button type="button" class="vip-qr-settings-close" title="关闭" aria-label="关闭"></button>
             </div>
-            <div class="vip-qr-settings-group">
-                <label class="vip-qr-settings-label">大小设置</label>
-                <div class="vip-qr-settings-options size-options">
-                    <div class="vip-qr-settings-option ${config.size === 100 ? 'active' : ''}" data-size="100">100%</div>
-                    <div class="vip-qr-settings-option ${config.size === 80 ? 'active' : ''}" data-size="80">80%</div>
-                    <div class="vip-qr-settings-option ${config.size === 60 ? 'active' : ''}" data-size="60">60%</div>
+            <div class="vip-qr-settings-body">
+                <div class="vip-qr-settings-group">
+                    <label class="vip-qr-settings-label">功能总开关</label>
+                    <div class="vip-qr-switch-row">
+                        <div class="vip-qr-switch-text">
+                            <span class="vip-qr-switch-title">启用二维码功能</span>
+                        </div>
+                        <div class="vip-qr-switch">
+                            <input type="checkbox" id="enableQrCodeSwitch" ${config.enableQrCode ? 'checked' : ''}>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="vip-qr-settings-group">
-                <label class="vip-qr-settings-label">位置设置</label>
-                <div class="vip-qr-settings-options position-options">
-                    <div class="vip-qr-settings-option ${config.position === 'leftBottom' ? 'active' : ''}" data-position="leftBottom">左下</div>
-                    <div class="vip-qr-settings-option ${config.position === 'rightBottom' ? 'active' : ''}" data-position="rightBottom">右下</div>
-                    <div class="vip-qr-settings-option ${config.position === 'custom' ? 'active' : ''}" data-position="custom">自定义</div>
+                <div class="vip-qr-settings-group">
+                    <label class="vip-qr-settings-label">大小</label>
+                    <div class="vip-qr-settings-options size-options">
+                        <div class="vip-qr-settings-option ${config.size === 100 ? 'active' : ''}" data-size="100" title="大（${calculateSize(100)}×${calculateSize(100)}）">大</div>
+                        <div class="vip-qr-settings-option ${config.size === 80 ? 'active' : ''}" data-size="80" title="中（${calculateSize(80)}×${calculateSize(80)}）">中</div>
+                        <div class="vip-qr-settings-option ${config.size === 60 ? 'active' : ''}" data-size="60" title="小（${calculateSize(60)}×${calculateSize(60)}）">小</div>
+                    </div>
                 </div>
-            </div>
-            <div class="vip-qr-settings-group">
-                <label class="vip-qr-settings-label">链接模式</label>
-                <div class="vip-qr-settings-options link-mode-options">
-                    <div class="vip-qr-settings-option ${config.linkMode === 'auto' ? 'active' : ''}" data-mode="auto" title="优先使用原始链接生成二维码，若失败则自动切换为优化链接">自动模式</div>
-                    <div class="vip-qr-settings-option ${config.linkMode === 'original' ? 'active' : ''}" data-mode="original" title="使用原始链接生成二维码，部分链接会自动转成手机app可识别的地址">原始链接</div>
-                    <div class="vip-qr-settings-option ${config.linkMode === 'optimized' ? 'active' : ''}" data-mode="optimized" title="使用清理冗余参数后的短链接生成二维码">优化链接</div>
+                <div class="vip-qr-settings-group">
+                    <label class="vip-qr-settings-label">位置</label>
+                    <div class="vip-qr-settings-options position-options">
+                        <div class="vip-qr-settings-option ${config.position === 'leftBottom' ? 'active' : ''}" data-position="leftBottom">左下</div>
+                        <div class="vip-qr-settings-option ${config.position === 'rightBottom' ? 'active' : ''}" data-position="rightBottom">右下</div>
+                        <div class="vip-qr-settings-option ${config.position === 'custom' ? 'active' : ''}" data-position="custom">自定义</div>
+                    </div>
                 </div>
-            </div>
-            <div class="vip-qr-settings-group">
-                <label class="vip-qr-settings-label">交互功能</label>
-                <div class="vip-qr-switch" style="margin-bottom: 8px;">
-                    <input type="checkbox" id="enableQrImageDragSwitch" ${config.enableQrImageDrag ? 'checked' : ''}>
-                    <span>二维码图片拖拽插入功能</span>
+                <div class="vip-qr-settings-group">
+                    <label class="vip-qr-settings-label">链接模式</label>
+                    <div class="vip-qr-settings-options link-mode-options">
+                        <div class="vip-qr-settings-option ${config.linkMode === 'auto' ? 'active' : ''}" data-mode="auto" title="优先使用原始链接生成二维码，若失败则自动切换为优化链接">自动模式</div>
+                        <div class="vip-qr-settings-option ${config.linkMode === 'original' ? 'active' : ''}" data-mode="original" title="使用原始链接生成二维码，部分链接会自动转成手机app可识别的地址">原始链接</div>
+                        <div class="vip-qr-settings-option ${config.linkMode === 'optimized' ? 'active' : ''}" data-mode="optimized" title="使用清理冗余参数后的短链接生成二维码">优化链接</div>
+                    </div>
                 </div>
-                <div class="vip-qr-switch" style="margin-bottom: 8px;">
-                    <input type="checkbox" id="enableHoverHideSwitch" ${config.enableHoverHide ? 'checked' : ''}>
-                    <span>二维码临时消失开关</span>
-                </div>
-                <div class="vip-qr-switch">
-                    <input type="checkbox" id="enableDoubleClickZoomSwitch" ${config.enableDoubleClickZoom ? 'checked' : ''}>
-                    <span>二维码双击放大功能</span>
+                <div class="vip-qr-settings-group">
+                    <label class="vip-qr-settings-label">交互功能</label>
+                    <div class="vip-qr-switch-list">
+                        <div class="vip-qr-switch-row">
+                            <div class="vip-qr-switch-text">
+                                <span class="vip-qr-switch-title">图片拖拽插入</span>
+                                <span class="vip-qr-switch-desc">开启后可直接拖拽二维码图片</span>
+                            </div>
+                            <div class="vip-qr-switch">
+                                <input type="checkbox" id="enableQrImageDragSwitch" ${config.enableQrImageDrag ? 'checked' : ''}>
+                            </div>
+                        </div>
+                        <div class="vip-qr-switch-row">
+                            <div class="vip-qr-switch-text">
+                                <span class="vip-qr-switch-title">临时消失</span>
+                                <span class="vip-qr-switch-desc">鼠标悬停时暂时隐藏二维码</span>
+                            </div>
+                            <div class="vip-qr-switch">
+                                <input type="checkbox" id="enableHoverHideSwitch" ${config.enableHoverHide ? 'checked' : ''}>
+                            </div>
+                        </div>
+                        <div class="vip-qr-switch-row">
+                            <div class="vip-qr-switch-text">
+                                <span class="vip-qr-switch-title">双击放大</span>
+                                <span class="vip-qr-switch-desc">双击二维码查看大图</span>
+                            </div>
+                            <div class="vip-qr-switch">
+                                <input type="checkbox" id="enableDoubleClickZoomSwitch" ${config.enableDoubleClickZoom ? 'checked' : ''}>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="vip-qr-settings-actions">
-                <button class="vip-qr-settings-btn vip-qr-settings-save">保存设置</button>
-                <button class="vip-qr-settings-btn vip-qr-settings-cancel">取消</button>
+                <button type="button" class="vip-qr-settings-btn vip-qr-settings-cancel">取消</button>
+                <button type="button" class="vip-qr-settings-btn vip-qr-settings-save">保存设置</button>
             </div>
         `;
         fragment.appendChild(modal);
@@ -997,11 +1244,7 @@
 
         modal.querySelector('#enableQrCodeSwitch').addEventListener('change', (e) => {
             currentEnableQrCode = e.target.checked;
-            if (currentEnableQrCode) {
-                preview.style.display = 'block';
-            } else {
-                preview.style.display = 'none';
-            }
+            preview.style.display = currentEnableQrCode ? '' : 'none';
         });
 
         modal.querySelector('#enableQrImageDragSwitch').addEventListener('change', (e) => {
@@ -1056,7 +1299,13 @@
             });
         });
 
+        const closeModal = () => {
+            closeSettingsModalUI();
+            restoreQrAfterModalClose();
+        };
+
         modal.querySelector('.vip-qr-settings-save').addEventListener('click', () => {
+            const previousEnabled = ConfigModule.getBaseConfig().enableQrCode;
             const newConfig = {
                 size: currentSize,
                 position: currentPosition,
@@ -1067,43 +1316,24 @@
                 enableDoubleClickZoom: currentEnableDoubleClickZoom
             };
             ConfigModule.saveBaseConfig(newConfig);
+            if (previousEnabled !== currentEnableQrCode) {
+                updateMenuCommands();
+            }
 
-            modal.remove();
-            preview?.remove();
-            mask.remove();
-            isSettingOpen = false;
+            if (currentEnableQrCode) {
+                closeModal();
+            } else {
+                cleanupFeatureUI();
+            }
 
-            if (currentOriginalUrl && currentEnableQrCode) {
-                createQRContainer(currentOriginalUrl);
-            } else if (!currentEnableQrCode) {
-                showOnlyGearButton();
+            if (previousEnabled !== currentEnableQrCode) {
+                showToast(currentEnableQrCode ? '二维码功能已启用' : '二维码功能已停用');
             }
         });
 
-        modal.querySelector('.vip-qr-settings-cancel').addEventListener('click', () => {
-            modal.remove();
-            preview?.remove();
-            mask.remove();
-            isSettingOpen = false;
-
-            if (currentOriginalUrl && config.enableQrCode) {
-                createQRContainer(currentOriginalUrl);
-            } else if (!config.enableQrCode) {
-                showOnlyGearButton();
-            }
-        });
-
-        mask.addEventListener('click', () => {
-            modal.remove();
-            preview?.remove();
-            mask.remove();
-            isSettingOpen = false;
-            if (currentOriginalUrl && config.enableQrCode) {
-                createQRContainer(currentOriginalUrl);
-            } else if (!config.enableQrCode) {
-                showOnlyGearButton();
-            }
-        });
+        modal.querySelector('.vip-qr-settings-cancel').addEventListener('click', closeModal);
+        modal.querySelector('.vip-qr-settings-close').addEventListener('click', closeModal);
+        mask.addEventListener('click', closeModal);
     }
 
     // 初始化
@@ -1111,6 +1341,7 @@
         checkBrowserCompatibility();
         setupGlobalEventListeners();
         setupKeyboardShortcuts();
+        updateMenuCommands();
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Alt' || e.key === 'AltLeft' || e.key === 'AltRight') isAltPressed = true;
@@ -1123,6 +1354,7 @@
         document.addEventListener('copy', () => {
             if (isSettingOpen) return;
             if (zoomedQrContainer) return; // 二维码处于放大状态时，不触发新二维码生成
+            if (!ConfigModule.getBaseConfig().enableQrCode) return;
             setTimeout(async () => {
                 try {
                     const text = await navigator.clipboard.readText();
@@ -1131,12 +1363,8 @@
                             console.log('检测到图片链接，不生成二维码');
                             return;
                         }
-                        const config = ConfigModule.getBaseConfig();
-                        if (config.enableQrCode) {
-                            createQRContainer(text);
-                        } else {
-                            showOnlyGearButton();
-                        }
+                        if (!ConfigModule.getBaseConfig().enableQrCode) return;
+                        createQRContainer(text);
                     }
                 } catch (err) {
                     handleError(err, '剪贴板处理失败');
