@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         文档图片链接预览
 // @namespace    http://tampermonkey.net/
-// @version      1.2
-// @description  复制图片链接后，按复制快捷键触发，预览以.png或.jpg结尾的图片
+// @version      1.3
+// @description  复制图片链接后自动触发预览，支持 .png / .jpg / .jpeg（可带查询参数）
 // @author       LCJ
 // @match        https://*.corp.vipshop.com/*
 // @grant        none
@@ -55,9 +55,8 @@
                 return; // 无内容不做处理
             }
 
-            // 匹配以 .png 或 .jpg 结尾的链接（不区分大小写）
-            // 支持 http/https 开头，且后缀可以是 .PNG/.JPG 等大写形式
-            const imgRegex = /^(https?:\/\/).+\.(png|jpg)$/i;
+            // 匹配以 .png / .jpg / .jpeg 结尾的链接（不区分大小写，允许带查询参数）
+            const imgRegex = /^(https?:\/\/).+\.(png|jpe?g)(\?.*)?$/i;
             if (!imgRegex.test(clipboardText)) {
                 return; // 不是目标格式图片链接，不预览
             }
@@ -82,15 +81,14 @@
         }
     }
 
-    // 监听复制快捷键（Ctrl+C / Cmd+C）
-    document.addEventListener('keydown', (e) => {
-        // 检测 Ctrl+C 或 Cmd+C
-        if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-            // 延迟触发（确保复制操作完成后再读取剪贴板）
-            setTimeout(previewImageFromClipboard, 300);
-        }
+    // 复制事件触发（任何方式复制都能触发：Ctrl+C / 右键 / 菜单 / Cmd+C）
+    document.addEventListener('copy', () => {
+        // 延迟一点，确保剪贴板已写入
+        setTimeout(previewImageFromClipboard, 50);
+    });
 
-        // 按 ESC 关闭预览
+    // 按 ESC 关闭预览
+    document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && previewContainer.style.display === 'flex') {
             closePreview();
         }
